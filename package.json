@@ -1,0 +1,22 @@
+{
+  "name": "anais-salons",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/build-sw.js",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "npm run build && node --test"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.2"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

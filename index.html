@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>Anaïs, aux pays des ... salons du livre</title>
+  <meta name="description" content="Explorez les salons du livre à votre rythme.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/season.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="flower" viewBox="0 0 120 120"><g fill="currentColor"><ellipse cx="60" cy="33" rx="13" ry="25"/><ellipse cx="60" cy="87" rx="13" ry="25"/><ellipse cx="33" cy="60" rx="25" ry="13"/><ellipse cx="87" cy="60" rx="25" ry="13"/><circle cx="60" cy="60" r="13" fill="#f3d9ac"/></g></symbol>
+    <symbol id="sun" viewBox="0 0 120 120"><circle cx="60" cy="60" r="29" fill="currentColor"/><g stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M60 4v13M60 103v13M4 60h13M103 60h13M20 20l9 9M91 91l9 9M100 20l-9 9M29 91l-9 9"/></g></symbol>
+    <symbol id="leaf" viewBox="0 0 120 120"><path fill="currentColor" d="M58 106C35 91 19 75 24 52 28 31 52 20 94 12c-1 35-7 65-28 79l-8 15Z"/><path d="M48 107c9-28 21-48 38-68M57 77 40 62m28-4-1-18" fill="none" stroke="#fffaf4" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="snowflake" viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M60 8v104M15 34l90 52M15 86l90-52M49 19l11 11 11-11M49 101l11-11 11 11M17 48l15-4-4-15M103 72l-15 4 4 15M28 91l4-15-15-4M92 29l-4 15 15 4"/></g></symbol>
+    <symbol id="butterfly" viewBox="0 0 120 120"><g fill="currentColor"><path d="M57 56C45 23 14 17 13 40c-1 16 15 23 37 24C24 63 17 76 25 88c8 11 23 3 32-19Z"/><path d="M63 56c12-33 43-39 44-16 1 16-15 23-37 24 26-1 33 12 25 24-8 11-23 3-32-19Z"/></g><path d="M60 48v32M59 49 48 36M61 49l11-13" fill="none" stroke="#647f68" stroke-width="4" stroke-linecap="round"/><g fill="#fff7f2"><circle cx="32" cy="46" r="5"/><circle cx="88" cy="46" r="5"/></g></symbol>
+    <symbol id="wave" viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"><path d="M9 42c17-17 32 17 49 0s32 17 53 0M9 65c17-17 32 17 49 0s32 17 53 0M9 88c17-17 32 17 49 0s32 17 53 0"/></g><circle cx="31" cy="18" r="8" fill="#efb647"/></symbol>
+    <symbol id="acorn" viewBox="0 0 120 120"><path fill="currentColor" d="M27 50c2 35 15 53 33 57 18-4 31-22 33-57Z"/><path fill="#755544" d="M23 51c2-20 18-31 37-31s35 11 37 31c-19 8-55 8-74 0Z"/><path d="M60 22c0-8 3-13 9-16" fill="none" stroke="#755544" stroke-width="6" stroke-linecap="round"/><path d="m38 32 8 11m6-17 8 12m6-12 8 12m6-6 7 11" fill="none" stroke="#f8e6d1" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="pine" viewBox="0 0 120 120"><path fill="currentColor" d="M60 8 36 42h10L25 67h12L16 94h88L83 67h12L74 42h10Z"/><path fill="#967968" d="M54 91h12v19H54z"/><path fill="none" stroke="#f8fbff" stroke-width="4" stroke-linecap="round" d="m42 45 14 3 19-4M34 70l20 4 30-5"/></symbol>
+    <symbol id="tulip" viewBox="0 0 120 120"><path d="M60 65v44M60 94C50 80 38 81 30 81c4 13 14 19 30 19M60 91c9-13 22-13 30-13-4 14-14 20-30 20" fill="none" stroke="#6b9b66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path fill="currentColor" d="M30 18c0 31 10 49 30 49s30-18 30-49L74 32 60 14 46 32Z"/></symbol>
+    <symbol id="sunflower" viewBox="0 0 120 120"><g fill="currentColor"><ellipse cx="60" cy="27" rx="9" ry="22"/><ellipse cx="60" cy="93" rx="9" ry="22"/><ellipse cx="27" cy="60" rx="22" ry="9"/><ellipse cx="93" cy="60" rx="22" ry="9"/><ellipse cx="37" cy="37" rx="9" ry="20" transform="rotate(-45 37 37)"/><ellipse cx="83" cy="37" rx="9" ry="20" transform="rotate(45 83 37)"/><ellipse cx="37" cy="83" rx="9" ry="20" transform="rotate(45 37 83)"/><ellipse cx="83" cy="83" rx="9" ry="20" transform="rotate(-45 83 83)"/></g><circle cx="60" cy="60" r="20" fill="#79563c"/><g fill="#e2bb72"><circle cx="54" cy="55" r="2"/><circle cx="66" cy="55" r="2"/><circle cx="60" cy="64" r="2"/></g></symbol>
+    <symbol id="chrysanthemum" viewBox="0 0 120 120"><g fill="currentColor"><ellipse cx="60" cy="32" rx="9" ry="23"/><ellipse cx="60" cy="88" rx="9" ry="23"/><ellipse cx="32" cy="60" rx="23" ry="9"/><ellipse cx="88" cy="60" rx="23" ry="9"/><ellipse cx="40" cy="40" rx="9" ry="23" transform="rotate(-45 40 40)"/><ellipse cx="80" cy="40" rx="9" ry="23" transform="rotate(45 80 40)"/><ellipse cx="40" cy="80" rx="9" ry="23" transform="rotate(45 40 80)"/><ellipse cx="80" cy="80" rx="9" ry="23" transform="rotate(-45 80 80)"/></g><circle cx="60" cy="60" r="12" fill="#f3cf83"/></symbol>
+    <symbol id="hellebore" viewBox="0 0 120 120"><g fill="currentColor"><ellipse cx="60" cy="33" rx="17" ry="24"/><ellipse cx="85" cy="53" rx="17" ry="24" transform="rotate(72 85 53)"/><ellipse cx="75" cy="83" rx="17" ry="24" transform="rotate(144 75 83)"/><ellipse cx="45" cy="83" rx="17" ry="24" transform="rotate(36 45 83)"/><ellipse cx="35" cy="53" rx="17" ry="24" transform="rotate(-72 35 53)"/></g><circle cx="60" cy="60" r="12" fill="#e7d49e"/><g fill="#fff9e6"><circle cx="55" cy="56" r="2"/><circle cx="65" cy="56" r="2"/><circle cx="60" cy="64" r="2"/></g></symbol>
+    <symbol id="gift" viewBox="0 0 120 120"><rect x="21" y="52" width="78" height="55" rx="5" fill="currentColor"/><rect x="16" y="43" width="88" height="16" rx="4" fill="currentColor"/><path d="M56 44v63h9V44z" fill="#fff6e6"/><path d="M60 44C32 45 28 20 41 18c9-1 16 13 19 26Zm0 0c28 1 32-24 19-26-9-1-16 13-19 26Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></symbol>
+    <symbol id="winter-home" viewBox="0 0 120 120"><path d="M14 55 60 17l46 38-7 8-7-6v47H28V57l-7 6Z" fill="currentColor"/><path d="M17 56 60 20l43 36M48 104V76h24v28" fill="none" stroke="#fffaf4" stroke-width="5" stroke-linejoin="round"/><path d="M60 68c-16-9-12-22-3-19l3 4 3-4c9-3 13 10-3 19Z" fill="#fffaf4"/><path d="M79 26V15h10v20" fill="currentColor"/></symbol>
+    <symbol id="beach-umbrella" viewBox="0 0 120 120"><path d="M14 59c3-26 20-40 46-40s43 14 46 40c-8-7-16-7-23 0-8-7-16-7-23 0-8-7-16-7-23 0-8-7-16-7-23 0Z" fill="currentColor"/><path d="M60 20c-11 9-17 22-18 37M60 20c11 9 17 22 18 37M60 59v40" fill="none" stroke="#fff7e6" stroke-width="4"/><path d="M32 101c16-8 39-8 56 0" fill="none" stroke="#278eaa" stroke-width="6" stroke-linecap="round"/></symbol>
+    <symbol id="shell" viewBox="0 0 120 120"><path d="M60 102C42 90 18 75 19 51 20 29 38 16 60 16s40 13 41 35c1 24-23 39-41 51Z" fill="currentColor"/><g fill="none" stroke="#fff7e6" stroke-width="4" stroke-linecap="round"><path d="M60 96V27M53 94 36 32M67 94l17-62M47 88 25 52M73 88l22-36"/></g></symbol>
+  </defs>
+</svg>
+<div class="season-decor" aria-hidden="true">
+  <svg viewBox="0 0 120 120"><use class="season-spring" href="#flower"/><use class="season-summer" href="#sun"/><use class="season-autumn" href="#leaf"/><use class="season-winter" href="#snowflake"/></svg>
+  <svg viewBox="0 0 120 120"><use class="season-spring" href="#butterfly"/><use class="season-summer" href="#beach-umbrella"/><use class="season-autumn" href="#leaf"/><use class="season-winter" href="#gift"/></svg>
+  <svg viewBox="0 0 120 120"><use class="season-spring" href="#butterfly"/><use class="season-summer" href="#wave"/><use class="season-autumn" href="#acorn"/><use class="season-winter" href="#pine"/></svg>
+  <svg viewBox="0 0 120 120"><use class="season-spring" href="#flower"/><use class="season-summer" href="#sun"/><use class="season-autumn" href="#leaf"/><use class="season-winter" href="#snowflake"/></svg>
+  <svg viewBox="0 0 120 120"><use class="season-spring" href="#tulip"/><use class="season-summer" href="#sunflower"/><use class="season-autumn" href="#chrysanthemum"/><use class="season-winter" href="#hellebore"/></svg>
+  <svg viewBox="0 0 120 120"><use class="season-spring" href="#tulip"/><use class="season-summer" href="#sunflower"/><use class="season-autumn" href="#chrysanthemum"/><use class="season-winter" href="#hellebore"/></svg>
+  <svg viewBox="0 0 120 120"><use class="season-spring" href="#tulip"/><use class="season-summer" href="#sunflower"/><use class="season-autumn" href="#chrysanthemum"/><use class="season-winter" href="#hellebore"/></svg>
+  <svg viewBox="0 0 120 120"><use class="season-spring" href="#sun"/><use class="season-summer" href="#sun"/><use class="season-autumn" href="#leaf"/><use class="season-winter" href="#gift"/></svg>
+  <svg viewBox="0 0 120 120"><use class="season-spring" href="#flower"/><use class="season-summer" href="#shell"/><use class="season-autumn" href="#leaf"/><use class="season-winter" href="#winter-home"/></svg>
+  <svg viewBox="0 0 120 120"><use class="season-spring" href="#butterfly"/><use class="season-summer" href="#wave"/><use class="season-autumn" href="#leaf"/><use class="season-winter" href="#snowflake"/></svg>
+</div>
+<div class="app">
+  <header>
+    <div class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="brand-gradient" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#f2a94f"/><stop offset=".5" stop-color="#d65d81"/><stop offset="1" stop-color="#7054a0"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="17" fill="url(#brand-gradient)"/><rect x="7" y="7" width="50" height="50" rx="13" fill="none" stroke="#fffaf4" stroke-width="2.5"/><circle cx="49" cy="15" r="2.8" fill="#fffaf4"/><circle cx="32" cy="29" r="14" fill="none" stroke="#fffaf4" stroke-width="2"/><path d="M25.5 35 32 20l6.5 15M28 30h8" fill="none" stroke="#fffaf4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 42c7-2 13-.8 18 2.5 5-3.3 11-4.5 18-2.5v7c-7-2-13-.8-18 2.5-5-3.3-11-4.5-18-2.5Zm18 2.5v7" fill="#fffaf4" stroke="#fffaf4" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 45.3c5-.7 8 .1 11 1.7m17-1.7c-5-.7-8 .1-11 1.7" fill="none" stroke="#c76b78" stroke-width="1.2" stroke-linecap="round"/></svg><div><strong>Anaïs, aux pays des ... salons du livre</strong><small>Explorez à votre rythme</small></div></div>
+    <span class="demo-pill">Plan indicatif</span>
+  </header>
+  <p class="notice" id="offline-status" role="status">Préparation du mode hors ligne…</p>
+  <nav class="salon-navigation" aria-label="Choisir un salon">
+    <details class="salon-menu" id="salon-menu">
+      <summary aria-label="Menu : salons et navigation"><span class="salon-menu-label">Salons · SLPJ - Montreuil 2026</span><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+      <div class="salon-menu-links">
+        <div role="group" aria-label="SLPJ - Montreuil 2026">
+          <a href="#salon-plan" aria-current="page" aria-label="SLPJ - Montreuil 2026">SLPJ - Montreuil 2026</a>
+          <a class="mobile-menu-item" href="#itinerary-title" aria-label="Mon itinéraire pour SLPJ - Montreuil 2026">Mon itinéraire</a>
+        </div>
+        <div role="group" aria-label="SLPJ - Montreuil 2025"><a href="#salon-2025" aria-label="SLPJ - Montreuil 2025">SLPJ - Montreuil 2025</a></div>
+        <a href="#new-salon-title">＋ Ajouter un salon</a>
+      </div>
+    </details>
+  </nav>
+  <main id="salon-plan">
+    <aside class="sidebar">
+      <h1 aria-label="Le Salon, à portée de pied et de stylo.">Le Salon,<br>à portée de <svg class="title-icon footsteps" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><g transform="translate(2 8) rotate(-17 7 12)"><path d="M4 7.5C3 9.5 4 11.6 5.3 13.2c1 1.3 1.4 2.5 1.3 4.1-.1 2 1 3.1 2.4 3.1s2.3-1.3 2-3.1c-.3-1.6-.1-2.7.7-4.2 1-1.9 1.7-4 .4-5.7C10.7 5.5 5.2 5.5 4 7.5Z"/><circle cx="4.3" cy="5.1" r="1"/><circle cx="6.3" cy="3.9" r="1.05"/><circle cx="8.5" cy="3.4" r="1.1"/><circle cx="10.8" cy="3.7" r="1.2"/><ellipse cx="13" cy="4.7" rx="1.45" ry="1.7"/></g><g transform="translate(18 0) rotate(17 7 12)"><path d="M4 7.5C3 9.5 4 11.6 5.3 13.2c1 1.3 1.4 2.5 1.3 4.1-.1 2 1 3.1 2.4 3.1s2.3-1.3 2-3.1c-.3-1.6-.1-2.7.7-4.2 1-1.9 1.7-4 .4-5.7C10.7 5.5 5.2 5.5 4 7.5Z"/><ellipse cx="3.5" cy="4.7" rx="1.45" ry="1.7"/><circle cx="5.7" cy="3.7" r="1.2"/><circle cx="8" cy="3.4" r="1.1"/><circle cx="10.2" cy="3.9" r="1.05"/><circle cx="12.2" cy="5.1" r="1"/></g></svg> &amp; <svg class="title-icon autograph" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 21l2.2-5L27.5 4.7a2.2 2.2 0 0 1 3.1 3.1L19.3 19.1 14 21Z"/><path d="m24.7 7.5 3.1 3.1M16.2 16l3.1 3.1"/><path d="M3 28.5c2.4-5.7 6.2-8.8 7.7-6.8 1.4 1.9-2.5 6.8-1 7.7 1.5.9 3.5-2.4 4.8-3.2-.5 2.5.3 3.2 2 1.5 1.1-1.1 2.2-1.7 2.8-1.2.7.5-.3 2.1.7 2.4 1.6.5 3.7-.7 5.6-1.1"/><path d="M6 32c6.8-1.5 15.6-1.7 24.7-2"/></svg>.</h1>
+      <p class="intro">Exemple : Salon de Montreuil 2026. Touchez un espace ou un escalier sur le plan. Les volumes restent schématiques.</p>
+      <div class="controls">
+        <nav class="quick-links" aria-label="Accès rapide"><a href="#itinerary-title">Mon itinéraire ↓</a></nav>
+        <label class="search-label" for="search">Trouver un espace</label>
+        <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Nom ou numéro sur le plan" autocomplete="off" aria-describedby="search-hint"></div>
+        <p class="search-hint" id="search-hint">La recherche filtre la liste ; tous les espaces en relief restent accessibles sur le plan.</p>
+        <div class="section-label">Choisir un niveau</div>
+        <div class="levels" role="group" aria-label="Choisir un niveau">
+          <button type="button" class="level" data-floor="0" aria-pressed="true">Niveau 0</button>
+          <button type="button" class="level" data-floor="1" aria-pressed="false">Niveau 1</button>
+        </div>
+        <details class="legend-details"><summary>Légende des couleurs</summary><div class="legend" aria-label="Légende"><span style="--color:#54894a">Exposants</span><span style="--color:#529b8b">Exposants · niveau 1</span><span style="--color:#c84b3c">Programmation</span><span style="--color:#454363">Exposition</span><span style="--color:#e39a2e">Infos et services</span><span style="--color:#575e52">Petite édition</span></div></details>
+      </div>
+      <section class="list-section" aria-labelledby="list-title">
+        <div class="floor-links" aria-label="Changer de niveau"><button type="button" id="stairs-list">Escaliers et escalators : niveau 1 ↑</button></div>
+        <div class="list-head"><h2 class="section-label" id="list-title">Espaces interactifs</h2><span class="count" id="count" aria-live="polite"></span></div>
+        <div class="stand-list" id="stand-list"></div>
+      </section>
+    </aside>
+    <section class="map-shell" aria-label="Plan interactif en trois dimensions">
+      <div id="map"></div>
+      <div class="map-error" id="map-error" role="status" hidden></div>
+      <div class="map-top"><div class="map-title"><strong>Vue du salon</strong><span id="map-floor">Niveau 0 · plan indicatif</span></div><button id="reset" type="button">↺ &nbsp;Recentrer</button></div>
+      <div class="map-bottom"><div class="gesture"><strong>Manipuler le plan</strong><span class="gesture-desktop">Glisser : déplacer · clic droit + glisser : tourner et incliner<br>Molette : zoomer</span><span class="gesture-mobile">1 doigt : déplacer · 2 doigts : pincer, tourner ou incliner</span></div><div class="map-actions"><button id="compass" class="compass" type="button" aria-label="Réorienter vers le haut du plan" title="Réorienter vers le haut du plan, sans changer le zoom"><span class="compass-arrow" id="compass-arrow" aria-hidden="true">▲</span><span>Plan</span></button><button id="zoom-in" type="button" aria-label="Zoomer">＋</button></div></div>
+    </section>
+  </main>
+  <main id="salon-2025" hidden>
+    <section class="edition-info">
+      <h1>SLPJ - Montreuil 2025</h1>
+      <p>Le plan officiel est disponible en ligne. Une connexion est nécessaire pour consulter ce lien.</p>
+      <p><a href="https://slpj.fr/content/uploads/2025/11/SLPJ25_PLAN_EXPOSANTS_FESTIVAL.pdf" target="_blank" rel="noopener noreferrer">Voir le plan officiel 2025 ↗</a></p>
+    </section>
+  </main>
+  <div class="workspace-panels">
+    <section id="itinerary-2026" class="workspace-panel" aria-labelledby="itinerary-title">
+      <h2 id="itinerary-title">Mon itinéraire · SLPJ - Montreuil 2026</h2>
+      <p>Pour Montreuil 2026, ajoute des espaces depuis leur fiche et organise chaque journée. Cette liste ne calcule pas de trajet dans les allées.</p>
+      <label for="itinerary-day">Jour de visite</label>
+      <select id="itinerary-day" aria-label="Jour de visite"></select>
+      <p id="itinerary-status" class="state-message" role="status"></p>
+      <p class="itinerary-warning" id="itinerary-warning" hidden>Des événements ont la même heure ou ne sont pas dans l’ordre chronologique. Les durées et temps de trajet ne sont pas vérifiés.</p>
+      <ol class="itinerary-list" id="itinerary-list"></ol>
+      <button type="button" id="clear-itinerary">Effacer mon itinéraire</button>
+    </section>
+    <section class="workspace-panel" aria-labelledby="new-salon-title">
+      <h2 id="new-salon-title">Préparer un autre salon</h2>
+      <p>Enregistre une préparation à la fois : un nouvel enregistrement remplace la précédente. L’aperçu expérimental ci-dessous ne crée pas encore de salon sélectionnable et n’importe ni exposants ni programme.</p>
+      <form id="salon-form">
+        <fieldset id="salon-fields" disabled style="border:0;padding:0;margin:0">
+        <label for="salon-place">Lieu du salon</label><input id="salon-place" name="place" type="text" maxlength="120" required placeholder="Ville ou lieu">
+        <label for="salon-start-date">Date de début du salon</label><input id="salon-start-date" name="startDate" type="date" min="1900-01-01" max="2100-12-31" required aria-describedby="salon-date-hint">
+        <p id="salon-date-hint" hidden></p>
+        <label for="salon-url">Site officiel</label><input id="salon-url" name="url" type="url" required placeholder="https://…">
+        <label for="salon-photo">Plan du salon (image ou PDF)</label><input id="salon-photo" name="photo" type="file" accept="image/*,application/pdf,.pdf">
+        <p>Le fichier est conservé localement si tu enregistres la préparation et n’est pas envoyé à un service externe. L’aperçu détecte les aplats colorés : il fonctionne surtout avec un plan net, coloré et vu de dessus. Les contours, hauteurs et zones détectées sont à vérifier ; les photos, plans monochromes ou fonds colorés peuvent donner un mauvais résultat. L’aperçu et le cadrage ne sont pas enregistrés.</p>
+        <img id="salon-preview" class="plan-preview" alt="Aperçu de l’image du plan" hidden>
+        <p id="salon-pdf-preview" hidden>PDF chargé localement.</p>
+        <label for="import-page">Page du PDF à modéliser</label><input id="import-page" type="number" min="1" value="1">
+        <button type="button" id="import-load">Charger et cadrer le plan</button>
+        <div id="import-crop" hidden>
+          <p>Trace au doigt ou à la souris un rectangle autour du niveau à modéliser, ou indique le cadrage en pourcentage. Un nouveau tracé remplace le précédent.</p>
+          <canvas id="import-crop-canvas" aria-label="Plan à cadrer ; les coordonnées peuvent aussi être saisies ci-dessous"></canvas>
+          <div class="crop-fields">
+            <label>Gauche % <input id="crop-x" type="number" min="0" max="99" value="0"></label>
+            <label>Haut % <input id="crop-y" type="number" min="0" max="99" value="0"></label>
+            <label>Largeur % <input id="crop-w" type="number" min="1" max="100" value="100"></label>
+            <label>Hauteur % <input id="crop-h" type="number" min="1" max="100" value="100"></label>
+          </div>
+          <button type="button" id="crop-reset">Tout le plan</button>
+        </div>
+        <button type="button" id="import-generate">Créer un aperçu 3D</button>
+        <p id="import-status" role="status"></p>
+        <div id="import-map" aria-label="Aperçu 3D expérimental du plan importé" hidden></div>
+        <p>Dans l’aperçu : glisser pour déplacer, clic droit pour tourner, molette pour zoomer ; sur mobile, un doigt pour déplacer, deux pour zoomer ou tourner.</p>
+        <button type="submit" class="primary">Enregistrer la préparation</button>
+        <button type="button" id="clear-draft">Effacer la préparation</button>
+        </fieldset>
+        <p class="state-message" id="salon-status" role="status">Chargement de la préparation locale…</p>
+      </form>
+    </section>
+  </div>
+  <p class="notice">Sans compte ni synchronisation : itinéraire et préparation restent dans ce navigateur, sans chiffrement par l’application. Évite les appareils partagés. Les données peuvent être effacées par le navigateur.</p>
+  <footer id="notice-2026" class="notice">Plan schématique et partiel, non affilié au Salon ; édition, dimensions et emplacements à vérifier. La boussole indique le haut du plan, pas le nord géographique. <a href="https://slpj.fr/salon/programme/" target="_blank" rel="noopener noreferrer">Programme officiel ↗</a></footer>
+</div>
+<div class="overlay" id="overlay" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-top"><span class="sheet-tag">Plan indicatif</span><button class="close" id="close" type="button" aria-label="Fermer">×</button></div>
+    <h2 id="sheet-title"></h2><div class="sheet-sub" id="sheet-sub"></div>
+    <div class="sheet-box"><strong>Horaires</strong><p id="sheet-hours"></p><button class="sheet-action" id="add-stand" type="button">Ajouter cet espace à ma journée sélectionnée ci-dessous</button><p class="event-status" id="sheet-feedback" role="status"></p></div>
+    <div class="sheet-box"><strong>Programme</strong><p>Le programme n’est pas intégré à l’application. Une connexion est nécessaire pour consulter le site officiel.</p><a href="https://slpj.fr/salon/programme/" target="_blank" rel="noopener noreferrer">Voir le programme officiel ↗</a></div>
+    <p class="sheet-note">Emplacement et volume approximatifs ; consulte le plan officiel pour les vérifier.</p>
+  </section>
+</div>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>
