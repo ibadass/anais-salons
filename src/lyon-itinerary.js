@@ -1,3 +1,5 @@
+import { createItineraryStorage } from './itinerary-storage.js';
+
 const storageKey = 'anais-lyon-2027-itinerary-v1';
 const days = new Set(['2027-04-02', '2027-04-03', '2027-04-04']);
 const validItems = value => Array.isArray(value) && value.length <= 2000 && value.every(item =>
@@ -7,21 +9,29 @@ const validItems = value => Array.isArray(value) && value.length <= 2000 && valu
   (item.time === null || (typeof item.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(item.time))) &&
   Object.keys(item).length === 4);
 
-export function createLyonItinerary(schedule) {
+export function createLyonItinerary() {
   const $ = id => document.getElementById(id);
   const day = $('lyon-day'), status = $('lyon-status'), list = $('lyon-list');
-  let items = [], healthy = true;
+  const storage = createItineraryStorage(storageKey, validItems);
+  let items = [], ready = false, refreshVersion = 0;
 
-  function read() {
-    const saved = localStorage.getItem(storageKey);
-    if (saved === null) return { value: [], revision: null, serverVersion: null, dirty: false };
-    const record = JSON.parse(saved);
-    if (!record || !validItems(record.value) || typeof record.dirty !== 'boolean' ||
-        (record.revision !== null && typeof record.revision !== 'string') ||
-        (record.serverVersion !== null && typeof record.serverVersion !== 'string')) {
-      throw new Error('Itinéraire lyonnais invalide.');
+  async function refresh() {
+    const version = ++refreshVersion;
+    try {
+      const saved = await storage.read();
+      if (version !== refreshVersion) return;
+      items = saved;
+      ready = true;
+      render();
+      if (status.textContent.startsWith('Chargement') || status.textContent.startsWith('Impossible de lire') || status.textContent.startsWith('L’itinéraire n’est pas encore disponible')) status.textContent = '';
+      return true;
+    } catch (error) {
+      if (version !== refreshVersion) return;
+      ready = false;
+      console.error('Lecture de l’itinéraire lyonnais impossible :', error);
+      status.textContent = 'Impossible de lire l’itinéraire lyonnais enregistré. Recharge la page après avoir vérifié le stockage.';
+      return false;
     }
-    return record;
   }
 
   function render() {
@@ -47,24 +57,20 @@ export function createLyonItinerary(schedule) {
       }
       action('↑', () => move(item, -1), index === 0);
       action('↓', () => move(item, 1), index === selected.length - 1);
-      action('Retirer', () => save(items.filter(entry => entry.id !== item.id)));
+      action('Retirer', () => save(current => ({ value: current.filter(entry => entry.id !== item.id) })));
       row.append(title, actions); list.append(row);
     });
   }
 
-  function save(next) {
+  async function save(change) {
     try {
-      if (!healthy) throw new Error('Itinéraire enregistré illisible.');
-      if (!validItems(next)) throw new Error('Étape invalide ou limite de 2 000 étapes atteinte.');
-      const current = read();
-      localStorage.setItem(storageKey, JSON.stringify({
-        value: next, revision: crypto.randomUUID(), serverVersion: current.serverVersion, dirty: true
-      }));
-      items = next;
-      render();
-      status.textContent = 'Itinéraire enregistré sur cet appareil.';
-      schedule();
-      return true;
+      if (!ready) {
+        status.textContent = 'L’itinéraire n’est pas encore disponible. Vérifie le stockage du navigateur.';
+        return false;
+      }
+      const result = await storage.update(change);
+      if (await refresh()) status.textContent = result === false ? 'Cette étape figure déjà dans cette journée.' : 'Itinéraire enregistré sur cet appareil.';
+      return result !== false;
     } catch (error) {
       console.error('Enregistrement de l’itinéraire lyonnais impossible :', error);
       status.textContent = 'Enregistrement impossible : vérifie les données et le stockage du navigateur.';
@@ -73,73 +79,51 @@ export function createLyonItinerary(schedule) {
   }
 
   function move(item, direction) {
-    const selected = items.filter(entry => entry.date === item.date);
-    const other = selected[selected.findIndex(entry => entry.id === item.id) + direction];
-    if (!other) return;
-    const next = [...items], a = next.indexOf(item), b = next.indexOf(other);
-    [next[a], next[b]] = [next[b], next[a]];
-    save(next);
+    return save(current => {
+      const selected = current.filter(entry => entry.date === item.date);
+      const index = selected.findIndex(entry => entry.id === item.id);
+      const other = index < 0 ? null : selected[index + direction];
+      if (other) {
+        const a = current.findIndex(entry => entry.id === item.id), b = current.indexOf(other);
+        [current[a], current[b]] = [current[b], current[a]];
+      }
+      return { value: current };
+    });
   }
 
-  function add(name, time = null) {
+  async function add(name, time = null) {
     name = name.trim();
     if (!name) { status.textContent = 'Indique une étape.'; return false; }
-    if (items.some(item => item.date === day.value && item.name === name && item.time === time)) {
-      status.textContent = 'Cette étape figure déjà dans cette journée.';
-      return false;
-    }
-    return save([...items, { id: crypto.randomUUID(), date: day.value, name, time }]);
+    const date = day.value;
+    return save(current => current.some(item => item.date === date && item.name === name && item.time === time)
+      ? { value: current, result: false }
+      : { value: [...current, { id: crypto.randomUUID(), date, name, time }] });
   }
 
-  try { items = read().value; }
-  catch (error) {
-    console.error('Lecture de l’itinéraire lyonnais impossible :', error);
-    healthy = false;
-    status.textContent = 'Impossible de lire l’itinéraire lyonnais enregistré.';
-  }
+  status.textContent = 'Chargement de l’itinéraire…';
+  storage.subscribe(refresh);
+  window.addEventListener('focus', refresh);
+  refresh();
   render();
   day.addEventListener('change', render);
   document.querySelectorAll('[data-lyon-place]').forEach(button =>
     button.addEventListener('click', () => add(button.dataset.lyonPlace)));
-  $('lyon-form').addEventListener('submit', event => {
+  $('lyon-form').addEventListener('submit', async event => {
     event.preventDefault();
-    if (add($('lyon-name').value, $('lyon-time').value || null)) $('lyon-form').reset();
+    const name = $('lyon-name').value, time = $('lyon-time').value;
+    if (await add(name, time || null) && $('lyon-name').value === name && $('lyon-time').value === time) $('lyon-form').reset();
   });
-  $('lyon-clear').addEventListener('click', () => {
-    if (confirm('Effacer l’itinéraire lyonnais de ce navigateur et de MongoDB local lors de la synchronisation ?')) save([]);
-  });
-  window.addEventListener('storage', event => {
-    if (event.key !== storageKey) return;
-    try { items = read().value; healthy = true; render(); schedule(); }
-    catch (error) {
-      console.error('Lecture de l’itinéraire lyonnais synchronisé impossible :', error);
-      healthy = false;
-      status.textContent = 'Impossible de lire l’itinéraire lyonnais enregistré.';
+  $('lyon-clear').addEventListener('click', async () => {
+    if (!confirm('Effacer l’itinéraire lyonnais de ce navigateur ?')) return;
+    if (await save(() => ({ value: [] }))) {
+      try {
+        storage.removeLegacyCopy();
+        status.textContent = 'Itinéraire effacé de ce navigateur.';
+      } catch (error) {
+        console.error('Suppression de l’ancienne copie impossible :', error);
+        status.textContent = 'Itinéraire effacé, mais son ancienne copie n’a pas pu être supprimée du navigateur.';
+      }
     }
   });
-
-  return {
-    add,
-    async read() {
-      if (!healthy) throw new Error('Itinéraire lyonnais local illisible.');
-      return read();
-    },
-    async ack(revision, serverVersion) {
-      const current = read();
-      if (!current.dirty || current.revision !== revision) return false;
-      localStorage.setItem(storageKey, JSON.stringify({ ...current, dirty: false, serverVersion }));
-      return true;
-    },
-    async apply(revision, value, serverVersion) {
-      if (!validItems(value)) throw new Error('Itinéraire lyonnais reçu invalide.');
-      const current = read();
-      if (current.dirty || current.revision !== revision) return false;
-      localStorage.setItem(storageKey, JSON.stringify({
-        value, revision: crypto.randomUUID(), serverVersion, dirty: false
-      }));
-      items = value;
-      render();
-      return true;
-    }
-  };
+  return { add };
 }

@@ -1,9 +1,8 @@
 import './plan-donnees.js';
 import './offline.js';
-import { createSynchronizer } from './sync.js';
 import { createLyonItinerary } from './lyon-itinerary.js';
+import { createItineraryStorage, openDraftDatabase } from './itinerary-storage.js';
 import { initPalaisMap } from './palais-map.js';
-import { initAuth } from './auth.js';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
   const colors = {exposants0:'#54894a',exposants1:'#529b8b',programme:'#c84b3c',exposition:'#454363',services:'#e39a2e',edition:'#575e52'};
@@ -28,55 +27,51 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   const itineraryKey = 'anais-montreuil-2026-itinerary-v1';
   const itineraryDay = $('itinerary-day');
-  let synchronizer = null, itineraryStorageHealthy = true;
-  initAuth(() => synchronizer?.schedule());
-  const lyonItinerary=createLyonItinerary(() => synchronizer?.schedule());
+  const lyonItinerary=createLyonItinerary();
   let itinerary = [];
-  let itineraryRecord = { value: [], revision: null, serverVersion: null, dirty: false };
+  let itineraryReady = false, itineraryRefreshVersion = 0;
   const validItinerary = value => Array.isArray(value) && value.every(item =>
     item && typeof item.key === 'string' && typeof item.date === 'string' &&
     typeof item.name === 'string' && Number.isInteger(item.floor) &&
     typeof item.standId === 'string' && (item.time === null || typeof item.time === 'string'));
-  function readItineraryRecord() {
-    const saved=localStorage.getItem(itineraryKey);
-    if (!saved) return { value: [], revision: null, serverVersion: null, dirty: false };
-    const parsed=JSON.parse(saved);
-    if (validItinerary(parsed)) return { value: parsed, revision: 'legacy', serverVersion: null, dirty: true };
-    if (!parsed || !validItinerary(parsed.value) || typeof parsed.dirty !== 'boolean' ||
-        (parsed.revision !== null && typeof parsed.revision !== 'string') ||
-        (parsed.serverVersion !== null && typeof parsed.serverVersion !== 'string')) {
-      throw new Error('Données d’itinéraire invalides');
-    }
-    return parsed;
-  }
+  const itineraryStorage=createItineraryStorage(itineraryKey,validItinerary,true);
   for (let day=25;day<=30;day++) {
     const option=document.createElement('option');
     option.value=`2026-11-${day}`; option.textContent=`${day} novembre 2026`;
     itineraryDay.append(option);
   }
   itineraryDay.value = '2026-11-28';
-  try {
-    itineraryRecord=readItineraryRecord();
-    itinerary=itineraryRecord.value;
-  } catch (error) {
-    console.error('Lecture de l’itinéraire impossible :',error);
-    itineraryStorageHealthy=false;
-    $('itinerary-status').textContent='Impossible de lire l’itinéraire enregistré. Vérifie le stockage du navigateur.';
-  }
-  function saveItinerary() {
+  async function refreshItinerary() {
+    const version=++itineraryRefreshVersion;
     try {
-      if (!itineraryStorageHealthy) throw new Error('Itinéraire enregistré illisible.');
-      const current=readItineraryRecord();
-      const next={value:itinerary,revision:crypto.randomUUID(),serverVersion:current.serverVersion,dirty:true};
-      localStorage.setItem(itineraryKey,JSON.stringify(next));
-      itineraryRecord=next;
-      $('itinerary-status').textContent='Itinéraire enregistré dans ce navigateur.';
-      synchronizer?.schedule();
+      const saved=await itineraryStorage.read();
+      if (version!==itineraryRefreshVersion) return false;
+      itinerary=saved;
+      itineraryReady=true;
+      renderItinerary();
+      if ($('itinerary-status').textContent.startsWith('Chargement') || $('itinerary-status').textContent.startsWith('Impossible de lire') || $('itinerary-status').textContent.startsWith('L’itinéraire n’est pas encore disponible')) $('itinerary-status').textContent='';
       return true;
     } catch (error) {
-      console.error('Enregistrement de l’itinéraire impossible :',error);
-      $('itinerary-status').textContent='Enregistrement impossible : les changements ne sont conservés que pendant cette session.';
+      if (version!==itineraryRefreshVersion) return false;
+      itineraryReady=false;
+      console.error('Lecture de l’itinéraire impossible :',error);
+      $('itinerary-status').textContent='Impossible de lire l’itinéraire enregistré. Vérifie le stockage du navigateur.';
       return false;
+    }
+  }
+  async function saveItinerary(change) {
+    if (!itineraryReady) {
+      $('itinerary-status').textContent='L’itinéraire n’est pas encore disponible. Vérifie le stockage du navigateur.';
+      return null;
+    }
+    try {
+      const result=await itineraryStorage.update(change);
+      if (await refreshItinerary()) $('itinerary-status').textContent=result===false ? 'Cette étape figure déjà dans cette journée.' : 'Itinéraire enregistré dans ce navigateur.';
+      return result===false ? false : true;
+    } catch (error) {
+      console.error('Enregistrement de l’itinéraire impossible :',error);
+      $('itinerary-status').textContent='Enregistrement impossible : vérifie le stockage du navigateur.';
+      return null;
     }
   }
   function renderItinerary() {
@@ -104,79 +99,50 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
         if (!stand) { $('itinerary-status').textContent='Cet espace n’existe plus sur le plan.'; return; }
         setFloor(stand.floor); openStand(stand);
       });
-      action('Retirer',() => { itinerary=itinerary.filter(entry => entry.key!==item.key); saveItinerary(); renderItinerary(); });
+      action('Retirer',() => saveItinerary(current => ({value:current.filter(entry => entry.key!==item.key)})));
       row.append(title,sub,actions); target.append(row);
     });
   }
   function moveItinerary(item,direction) {
-    const dayItems=itinerary.filter(entry => entry.date===item.date), index=dayItems.findIndex(entry => entry.key===item.key);
-    const other=dayItems[index+direction];
-    if (!other) return;
-    const a=itinerary.indexOf(item), b=itinerary.indexOf(other);
-    [itinerary[a],itinerary[b]]=[itinerary[b],itinerary[a]];
-    saveItinerary(); renderItinerary();
+    return saveItinerary(current => {
+      const dayItems=current.filter(entry => entry.date===item.date), index=dayItems.findIndex(entry => entry.key===item.key);
+      const other=index<0 ? null : dayItems[index+direction];
+      if (other) {
+        const a=current.findIndex(entry => entry.key===item.key), b=current.indexOf(other);
+        [current[a],current[b]]=[current[b],current[a]];
+      }
+      return {value:current};
+    });
   }
-  function addToItinerary(stand,event) {
+  async function addToItinerary(stand,event) {
     const date=selectedDay, key=JSON.stringify([date,stand.floor,stand.id,event?.time ?? null,event?.title ?? null]);
-    let feedback;
-    if (itinerary.some(item => item.key===key)) {
-      $('itinerary-status').textContent='Cette étape figure déjà dans cette journée.';
-      feedback='Cette étape figure déjà dans cette journée.';
-    } else {
-      itinerary.push({key,date,floor:stand.floor,standId:stand.id,name:event?.title ?? stand.name,time:event?.time ?? null});
-      feedback=saveItinerary() ? 'Étape ajoutée.' : 'Étape ajoutée, mais impossible de l’enregistrer : elle ne sera conservée que pendant cette session.';
-    }
+    const saved=await saveItinerary(current => current.some(item => item.key===key)
+      ? {value:current,result:false}
+      : {value:[...current,{key,date,floor:stand.floor,standId:stand.id,name:event?.title ?? stand.name,time:event?.time ?? null}]});
+    const feedback=saved===null ? 'Impossible d’ajouter cette étape.' : saved ? 'Étape ajoutée.' : 'Cette étape figure déjà dans cette journée.';
     itineraryDay.value=date; renderItinerary();
     $('sheet-feedback').textContent=feedback+' '+itinerary.filter(item => item.date===date).length+' étape(s) dans ta journée du '+date.slice(-2)+' novembre. Consulte « Mon itinéraire » sous le plan.';
   }
   itineraryDay.addEventListener('change',renderItinerary);
   $('add-stand').addEventListener('click',() => addToItinerary(selectedStand,null));
-  $('clear-itinerary').addEventListener('click',() => {
-    if (!confirm('Effacer ton itinéraire du navigateur et de la base locale lors de la synchronisation ?')) return;
-    const previous=itinerary;
-    itinerary=[];
-    if (saveItinerary()) {
-      renderItinerary();
-      $('itinerary-status').textContent='Itinéraire effacé de ce navigateur.';
-    } else itinerary=previous;
+  $('clear-itinerary').addEventListener('click',async () => {
+    if (!confirm('Effacer ton itinéraire de ce navigateur ?')) return;
+    if (await saveItinerary(() => ({value:[]}))) {
+      try {
+        itineraryStorage.removeLegacyCopy();
+        $('itinerary-status').textContent='Itinéraire effacé de ce navigateur.';
+      } catch (error) {
+        console.error('Suppression de l’ancienne copie impossible :',error);
+        $('itinerary-status').textContent='Itinéraire effacé, mais son ancienne copie n’a pas pu être supprimée du navigateur.';
+      }
+    }
   });
+  $('itinerary-status').textContent='Chargement de l’itinéraire…';
+  itineraryStorage.subscribe(refreshItinerary);
+  window.addEventListener('focus',refreshItinerary);
+  refreshItinerary();
   renderItinerary();
-  let draftPhoto=null, previewURL=null, formTouched=false, draftStorageHealthy=true;
-  const itinerarySync = {
-    async read() {
-      if (!itineraryStorageHealthy) throw new Error('Itinéraire local illisible.');
-      return readItineraryRecord();
-    },
-    async ack(revision, serverVersion) {
-      const current=readItineraryRecord();
-      if (!current.dirty || current.revision !== revision) return false;
-      itineraryRecord={...current,dirty:false,serverVersion};
-      localStorage.setItem(itineraryKey,JSON.stringify(itineraryRecord));
-      return true;
-    },
-    async apply(revision, value, serverVersion) {
-      if (!validItinerary(value)) throw new Error('Itinéraire reçu invalide.');
-      const current=readItineraryRecord();
-      if (current.dirty || current.revision !== revision) return false;
-      itineraryRecord={value,revision:crypto.randomUUID(),serverVersion,dirty:false};
-      localStorage.setItem(itineraryKey,JSON.stringify(itineraryRecord));
-      itinerary=value;
-      renderItinerary();
-      return true;
-    }
-  };
-  window.addEventListener('storage',event => {
-    if (event.key !== itineraryKey) return;
-    try {
-      itineraryRecord=readItineraryRecord();
-      itinerary=itineraryRecord.value;
-      renderItinerary();
-      synchronizer?.schedule();
-    } catch (error) {
-      console.error('Lecture de l’itinéraire synchronisé impossible :',error);
-      $('itinerary-status').textContent='Impossible de lire l’itinéraire enregistré.';
-    }
-  });
+  let draftPhoto=null, previewURL=null;
   const isPdf=photo => photo?.type==='application/pdf' || (!photo?.type && /\.pdf$/i.test(photo?.name || ''));
   function showPreview(photo) {
     if (previewURL) URL.revokeObjectURL(previewURL);
@@ -187,21 +153,11 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
     if (previewURL && !pdf) $('salon-preview').src=previewURL;
     else $('salon-preview').removeAttribute('src');
   }
-  function openDraftDatabase() {
-    return new Promise((resolve,reject) => {
-      const request=indexedDB.open('anais-salons',1);
-      request.onupgradeneeded=() => request.result.createObjectStore('drafts');
-      request.onsuccess=() => resolve(request.result);
-      request.onerror=() => reject(request.error);
-      request.onblocked=() => reject(new Error('Stockage bloqué par un autre onglet.'));
-    });
-  }
-  async function draftTransaction(mode,value,revision,serverVersion) {
+  async function draftTransaction(mode,value) {
     const db=await openDraftDatabase();
     try {
       return await new Promise((resolve,reject) => {
-        const readonly=mode==='readonly' || mode==='sync-read';
-        const tx=db.transaction('drafts',readonly ? 'readonly' : 'readwrite'), store=tx.objectStore('drafts');
+        const tx=db.transaction('drafts',mode==='readonly' ? 'readonly' : 'readwrite'), store=tx.objectStore('drafts');
         const draftRequest=store.get('preparation'), metaRequest=store.get('preparation-sync');
         let result, failure, remaining=2;
         const process=() => {
@@ -210,21 +166,10 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
             const draft=draftRequest.result ?? null;
             const meta=metaRequest.result ?? {revision:draft ? 'legacy' : null,serverVersion:null,dirty:!!draft};
             if (mode==='readonly') result=draft;
-            else if (mode==='sync-read') result={value:draft,...meta};
             else if (mode==='readwrite' || mode==='delete') {
               if (mode==='delete') store.delete('preparation');
               else store.put(value,'preparation');
               store.put({revision:crypto.randomUUID(),serverVersion:meta.serverVersion,dirty:true},'preparation-sync');
-            } else if (mode==='sync-ack') {
-              result=meta.dirty && meta.revision===revision;
-              if (result) store.put({...meta,dirty:false,serverVersion},'preparation-sync');
-            } else if (mode==='sync-apply') {
-              result=!formTouched && !meta.dirty && meta.revision===revision;
-              if (result) {
-                if (value) store.put(value,'preparation');
-                else store.delete('preparation');
-                store.put({revision:crypto.randomUUID(),serverVersion,dirty:false},'preparation-sync');
-              }
             }
           } catch (error) {
             failure=error;
@@ -254,31 +199,6 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
     showPreview(draftPhoto);
     resetImportSource();
   }
-  const draftSync = {
-    async read() {
-      if (!draftStorageHealthy) throw new Error('Préparation locale illisible.');
-      return draftTransaction('sync-read');
-    },
-    async ack(revision, serverVersion) {
-      return draftTransaction('sync-ack',null,revision,serverVersion);
-    },
-    async apply(revision, value, serverVersion) {
-      if (value && (typeof value.place!=='string' || typeof value.startDate!=='string' ||
-          typeof value.url!=='string' || (value.photo !== null && !(value.photo instanceof Blob)))) {
-        throw new Error('Préparation reçue invalide.');
-      }
-      const applied=await draftTransaction('sync-apply',value,revision,serverVersion);
-      if (applied && !formTouched) {
-        displayDraft(value);
-        $('salon-status').textContent=value ? 'Préparation reçue de la base locale.' : 'Préparation effacée après synchronisation.';
-      }
-      return applied;
-    }
-  };
-  ['salon-place','salon-start-date','salon-url','salon-photo'].forEach(id => {
-    $(id).addEventListener('input',() => { formTouched=true; });
-    $(id).addEventListener('change',() => { formTouched=true; });
-  });
   $('salon-photo').addEventListener('change',() => {
     const photo=$('salon-photo').files[0];
     if (!photo) { showPreview(draftPhoto); return; }
@@ -308,17 +228,15 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
     try {
       await draftTransaction('readwrite',value);
       draftPhoto=photo; $('salon-photo').value=''; showPreview(draftPhoto);
-      formTouched=false;
       $('salon-date-hint').hidden=true;
       $('salon-status').textContent='Préparation enregistrée sur cet appareil. L’aperçu 3D reste expérimental.';
-      synchronizer?.schedule();
     } catch (error) {
       console.error('Enregistrement de la préparation impossible :',error);
       $('salon-status').textContent='Enregistrement impossible : vérifie les autorisations et l’espace de stockage du navigateur.';
     } finally { fields.disabled=false; }
   });
   $('clear-draft').addEventListener('click',async () => {
-    if (!confirm('Effacer la préparation du navigateur et de la base locale lors de la synchronisation ?')) return;
+    if (!confirm('Effacer la préparation de ce navigateur ?')) return;
     const fields=$('salon-fields');
     fields.disabled=true;
     try {
@@ -327,27 +245,22 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
       $('salon-form').reset();
       showPreview(null);
       resetImportSource();
-      formTouched=false;
       $('salon-date-hint').hidden=true;
       $('salon-status').textContent='Préparation effacée de ce navigateur.';
-      synchronizer?.schedule();
     } catch (error) {
       console.error('Suppression de la préparation impossible :',error);
       $('salon-status').textContent='Impossible d’effacer la préparation enregistrée.';
     } finally { fields.disabled=false; }
   });
   draftTransaction('readonly').then(draft => {
-    if (!draft) { $('salon-status').textContent=''; return; }
-    displayDraft(draft);
-    $('salon-status').textContent='Préparation locale retrouvée. Le plan affiché reste celui de Montreuil.';
+    if (draft) {
+      displayDraft(draft);
+      $('salon-status').textContent='Préparation locale retrouvée. Le plan affiché reste celui de Montreuil.';
+    } else $('salon-status').textContent='';
+    $('salon-fields').disabled=false;
   }).catch(error => {
     console.error('Lecture de la préparation impossible :',error);
-    draftStorageHealthy=false;
     $('salon-status').textContent='Impossible de lire la préparation locale dans ce navigateur.';
-  }).finally(() => {
-    $('salon-fields').disabled=false;
-    synchronizer=createSynchronizer({itinerary:itinerarySync,draft:draftSync,'lyon-itinerary':lyonItinerary},message => { $('sync-status').textContent=message; });
-    synchronizer.start();
   });
 
   function visibleStands() {

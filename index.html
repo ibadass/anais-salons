@@ -52,20 +52,6 @@
     <span class="demo-pill">Plan indicatif</span>
   </header>
   <p class="notice" id="offline-status" role="status">Préparation du mode hors ligne…</p>
-  <p class="notice" id="sync-status" role="status">Vérification de la synchronisation locale…</p>
-  <section class="auth-panel" id="auth-panel" hidden aria-labelledby="auth-title">
-    <h2 id="auth-title">Connexion à MongoDB local</h2>
-    <p>La connexion protège la synchronisation ; les données déjà enregistrées sur cet appareil restent accessibles hors ligne.</p>
-    <form id="auth-form">
-      <label for="auth-user">Identifiant</label>
-      <input id="auth-user" autocomplete="username" value="anaïs" required>
-      <label for="auth-password">Mot de passe</label>
-      <input id="auth-password" type="password" autocomplete="current-password" maxlength="256" required>
-      <button type="submit">Se connecter</button>
-    </form>
-    <button id="auth-logout" type="button" hidden>Se déconnecter</button>
-    <p id="auth-status" role="status"></p>
-  </section>
   <nav class="salon-navigation" aria-label="Choisir un salon">
     <details class="salon-menu" id="salon-menu">
       <summary aria-label="Menu : salons et navigation"><span class="salon-menu-label">Salons · Quais du Polar - Lyon 2027</span><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
@@ -199,7 +185,7 @@
         <p id="salon-date-hint" hidden></p>
         <label for="salon-url">Site officiel</label><input id="salon-url" name="url" type="url" required placeholder="https://…">
         <label for="salon-photo">Plan du salon (image ou PDF)</label><input id="salon-photo" name="photo" type="file" accept="image/*,application/pdf,.pdf">
-        <p>Si tu enregistres la préparation, le fichier reste dans le navigateur et est aussi envoyé à MongoDB local lorsque la synchronisation est disponible. Il n’est pas envoyé sur Internet. L’aperçu détecte les aplats colorés : il fonctionne surtout avec un plan net, coloré et vu de dessus. Les contours, hauteurs et zones détectées sont à vérifier ; les photos, plans monochromes ou fonds colorés peuvent donner un mauvais résultat. L’aperçu et le cadrage ne sont pas enregistrés.</p>
+        <p>Si tu enregistres la préparation, le fichier reste dans ce navigateur et n’est pas synchronisé. L’aperçu détecte les aplats colorés : il fonctionne surtout avec un plan net, coloré et vu de dessus. Les contours, hauteurs et zones détectées sont à vérifier ; les photos, plans monochromes ou fonds colorés peuvent donner un mauvais résultat. L’aperçu et le cadrage ne sont pas enregistrés.</p>
         <img id="salon-preview" class="plan-preview" alt="Aperçu de l’image du plan" hidden>
         <p id="salon-pdf-preview" hidden>PDF chargé localement.</p>
         <label for="import-page">Page du PDF à modéliser</label><input id="import-page" type="number" min="1" value="1">
@@ -226,7 +212,7 @@
       </form>
     </section>
   </div>
-  <p class="notice">Itinéraire et préparation restent dans ce navigateur et sont synchronisés avec MongoDB après connexion locale. Ces données ne sont pas chiffrées par l’application. Évite les appareils partagés.</p>
+  <p class="notice">Itinéraires et préparation restent dans ce navigateur, sans synchronisation ni sauvegarde automatique. Ces données ne sont pas chiffrées par l’application. Évite les appareils partagés.</p>
   <footer id="notice-2026" class="notice" hidden>Plan schématique et partiel, non affilié au Salon ; édition, dimensions et emplacements à vérifier. La boussole indique le haut du plan, pas le nord géographique. <a href="https://slpj.fr/salon/programme/" target="_blank" rel="noopener noreferrer">Programme officiel ↗</a></footer>
 </div>
 <div class="overlay" id="overlay" hidden>
