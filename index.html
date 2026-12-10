@@ -52,20 +52,35 @@
     <span class="demo-pill">Plan indicatif</span>
   </header>
   <p class="notice" id="offline-status" role="status">Préparation du mode hors ligne…</p>
+  <p class="notice" id="sync-status" role="status">Vérification de la synchronisation locale…</p>
+  <section class="auth-panel" id="auth-panel" hidden aria-labelledby="auth-title">
+    <h2 id="auth-title">Connexion à MongoDB local</h2>
+    <p>La connexion protège la synchronisation ; les données déjà enregistrées sur cet appareil restent accessibles hors ligne.</p>
+    <form id="auth-form">
+      <label for="auth-user">Identifiant</label>
+      <input id="auth-user" autocomplete="username" value="anaïs" required>
+      <label for="auth-password">Mot de passe</label>
+      <input id="auth-password" type="password" autocomplete="current-password" maxlength="256" required>
+      <button type="submit">Se connecter</button>
+    </form>
+    <button id="auth-logout" type="button" hidden>Se déconnecter</button>
+    <p id="auth-status" role="status"></p>
+  </section>
   <nav class="salon-navigation" aria-label="Choisir un salon">
     <details class="salon-menu" id="salon-menu">
-      <summary aria-label="Menu : salons et navigation"><span class="salon-menu-label">Salons · SLPJ - Montreuil 2026</span><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+      <summary aria-label="Menu : salons et navigation"><span class="salon-menu-label">Salons · Quais du Polar - Lyon 2027</span><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
       <div class="salon-menu-links">
         <div role="group" aria-label="SLPJ - Montreuil 2026">
-          <a href="#salon-plan" aria-current="page" aria-label="SLPJ - Montreuil 2026">SLPJ - Montreuil 2026</a>
+          <a href="#salon-plan" aria-label="SLPJ - Montreuil 2026">SLPJ - Montreuil 2026</a>
           <a class="mobile-menu-item" href="#itinerary-title" aria-label="Mon itinéraire pour SLPJ - Montreuil 2026">Mon itinéraire</a>
         </div>
         <div role="group" aria-label="SLPJ - Montreuil 2025"><a href="#salon-2025" aria-label="SLPJ - Montreuil 2025">SLPJ - Montreuil 2025</a></div>
+        <div role="group" aria-label="Quais du Polar - Lyon 2027"><a href="#salon-lyon-2027">Quais du Polar - Lyon 2027</a></div>
         <a href="#new-salon-title">＋ Ajouter un salon</a>
       </div>
     </details>
   </nav>
-  <main id="salon-plan">
+  <main id="salon-plan" hidden>
     <aside class="sidebar">
       <h1 aria-label="Le Salon, à portée de pied et de stylo.">Le Salon,<br>à portée de <svg class="title-icon footsteps" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><g transform="translate(2 8) rotate(-17 7 12)"><path d="M4 7.5C3 9.5 4 11.6 5.3 13.2c1 1.3 1.4 2.5 1.3 4.1-.1 2 1 3.1 2.4 3.1s2.3-1.3 2-3.1c-.3-1.6-.1-2.7.7-4.2 1-1.9 1.7-4 .4-5.7C10.7 5.5 5.2 5.5 4 7.5Z"/><circle cx="4.3" cy="5.1" r="1"/><circle cx="6.3" cy="3.9" r="1.05"/><circle cx="8.5" cy="3.4" r="1.1"/><circle cx="10.8" cy="3.7" r="1.2"/><ellipse cx="13" cy="4.7" rx="1.45" ry="1.7"/></g><g transform="translate(18 0) rotate(17 7 12)"><path d="M4 7.5C3 9.5 4 11.6 5.3 13.2c1 1.3 1.4 2.5 1.3 4.1-.1 2 1 3.1 2.4 3.1s2.3-1.3 2-3.1c-.3-1.6-.1-2.7.7-4.2 1-1.9 1.7-4 .4-5.7C10.7 5.5 5.2 5.5 4 7.5Z"/><ellipse cx="3.5" cy="4.7" rx="1.45" ry="1.7"/><circle cx="5.7" cy="3.7" r="1.2"/><circle cx="8" cy="3.4" r="1.1"/><circle cx="10.2" cy="3.9" r="1.05"/><circle cx="12.2" cy="5.1" r="1"/></g></svg> &amp; <svg class="title-icon autograph" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 21l2.2-5L27.5 4.7a2.2 2.2 0 0 1 3.1 3.1L19.3 19.1 14 21Z"/><path d="m24.7 7.5 3.1 3.1M16.2 16l3.1 3.1"/><path d="M3 28.5c2.4-5.7 6.2-8.8 7.7-6.8 1.4 1.9-2.5 6.8-1 7.7 1.5.9 3.5-2.4 4.8-3.2-.5 2.5.3 3.2 2 1.5 1.1-1.1 2.2-1.7 2.8-1.2.7.5-.3 2.1.7 2.4 1.6.5 3.7-.7 5.6-1.1"/><path d="M6 32c6.8-1.5 15.6-1.7 24.7-2"/></svg>.</h1>
       <p class="intro">Exemple : Salon de Montreuil 2026. Touchez un espace ou un escalier sur le plan. Les volumes restent schématiques.</p>
@@ -101,8 +116,44 @@
       <p><a href="https://slpj.fr/content/uploads/2025/11/SLPJ25_PLAN_EXPOSANTS_FESTIVAL.pdf" target="_blank" rel="noopener noreferrer">Voir le plan officiel 2025 ↗</a></p>
     </section>
   </main>
+  <main id="salon-lyon-2027">
+    <section class="edition-info">
+      <h1>Quais du Polar · Lyon 2027</h1>
+      <p>Du 2 au 4 avril 2027 · 23e édition · Thème : « Les règles du jeu : justice, pouvoir et démocratie ».</p>
+      <p>Les lieux principaux annoncés sont le Palais de la Bourse, l’Hôtel de Ville et la Chapelle de la Trinité. D’autres lieux partenaires participent également.</p>
+      <p>Premiers auteurs annoncés : Julia Chapman, Anthony Horowitz, Diane Jeffrey, Clare Mackintosh et S. J. Watson. La liste est provisoire.</p>
+      <p>Le programme détaillé, les dédicaces et leurs horaires sont annoncés pour début mars 2027. Aucun emplacement de stand ni programme 2027 n’est confirmé ici.</p>
+      <div class="edition-note">
+        <strong>Palais de la Bourse · maquette indicative</strong>
+        <p>En 2026, la Grande Librairie occupait la salle de la Corbeille au rez-de-chaussée ; le palier Lumière accueillait un espace jeunesse. La maquette représente les salles permanentes du Palais, et non l’implantation des stands 2026 ou 2027. Volumes, accès, distances et positions sont simplifiés : ne pas utiliser pour circuler ou pour l’accessibilité.</p>
+        <p><a href="https://www.calameo.com/read/007302009a11691f90a9a?authid=pQqHe6u2qOp5" target="_blank" rel="noopener noreferrer">Programme officiel 2026, pages 118–119 ↗</a> · <a href="https://quaisdupolar.com/wp-content/uploads/2026/03/Programme-Conferences-QDP2026.pdf" target="_blank" rel="noopener noreferrer">Conférences 2026 ↗</a> · <a href="https://www.lyonpalaisbourse.com/nos-espaces/" target="_blank" rel="noopener noreferrer">Salles du Palais ↗</a></p>
+      </div>
+      <div class="section-label">Choisir un niveau du Palais</div>
+      <div class="levels" role="group" aria-label="Choisir un niveau du Palais">
+        <button type="button" class="level" data-palais-floor="0" aria-pressed="true">Rez-de-chaussée</button>
+        <button type="button" class="level" data-palais-floor="1" aria-pressed="false">1er étage</button>
+      </div>
+      <div id="palais-rooms" class="stand-list" aria-label="Salles du niveau sélectionné"></div>
+      <div class="edition-note" id="palais-detail" role="status">
+        <strong id="palais-detail-title">Choisis une salle</strong>
+        <p id="palais-detail-text">Sélectionne un volume ou une salle dans la liste.</p>
+        <button type="button" id="palais-add" disabled>Ajouter cette salle à mon itinéraire</button>
+      </div>
+      <p>Sources officielles consultées le 10 décembre 2026 :
+        <a href="https://quaisdupolar.com/prochaine-edition/" target="_blank" rel="noopener noreferrer">prochaine édition ↗</a> ·
+        <a href="https://quaisdupolar.com/liste-les-auteurs-et-autrices-2027/" target="_blank" rel="noopener noreferrer">liste des auteurs ↗</a> ·
+        <a href="https://quaisdupolar.com/faq-page/" target="_blank" rel="noopener noreferrer">informations pratiques ↗</a>
+      </p>
+    </section>
+    <section class="map-shell" aria-label="Maquette 3D indicative du Palais de la Bourse">
+      <div id="palais-map"></div>
+      <div class="map-error" id="palais-map-error" role="status" hidden></div>
+      <div class="map-top"><div class="map-title"><strong>Palais de la Bourse</strong><span id="palais-floor-label">Rez-de-chaussée · maquette indicative</span></div><button id="palais-reset" type="button">↺ &nbsp;Recentrer</button></div>
+      <div class="map-bottom"><div class="gesture"><strong>Manipuler la maquette</strong><span class="gesture-desktop">Glisser : déplacer · clic droit + glisser : tourner<br>Molette : zoomer</span><span class="gesture-mobile">1 doigt : déplacer · 2 doigts : zoomer ou tourner</span></div><div class="map-actions"><button id="palais-zoom" type="button" aria-label="Zoomer sur le Palais">＋</button></div></div>
+    </section>
+  </main>
   <div class="workspace-panels">
-    <section id="itinerary-2026" class="workspace-panel" aria-labelledby="itinerary-title">
+    <section id="itinerary-2026" class="workspace-panel" aria-labelledby="itinerary-title" hidden>
       <h2 id="itinerary-title">Mon itinéraire · SLPJ - Montreuil 2026</h2>
       <p>Pour Montreuil 2026, ajoute des espaces depuis leur fiche et organise chaque journée. Cette liste ne calcule pas de trajet dans les allées.</p>
       <label for="itinerary-day">Jour de visite</label>
@@ -111,6 +162,32 @@
       <p class="itinerary-warning" id="itinerary-warning" hidden>Des événements ont la même heure ou ne sont pas dans l’ordre chronologique. Les durées et temps de trajet ne sont pas vérifiés.</p>
       <ol class="itinerary-list" id="itinerary-list"></ol>
       <button type="button" id="clear-itinerary">Effacer mon itinéraire</button>
+    </section>
+    <section id="itinerary-lyon-2027" class="workspace-panel" aria-labelledby="lyon-itinerary-title">
+      <h2 id="lyon-itinerary-title">Mon itinéraire · Quais du Polar 2027</h2>
+      <p>Ajoute les lieux annoncés ou tes propres étapes. Ce sont des repères à vérifier pour le jour choisi : leur ordre est libre et aucun trajet, horaire officiel ou temps de déplacement n’est calculé.</p>
+      <label for="lyon-day">Jour de visite</label>
+      <select id="lyon-day">
+        <option value="2027-04-02">2 avril 2027</option>
+        <option value="2027-04-03">3 avril 2027</option>
+        <option value="2027-04-04">4 avril 2027</option>
+      </select>
+      <p>Lieux annoncés :</p>
+      <div class="itinerary-actions">
+        <button type="button" data-lyon-place="Palais de la Bourse">＋ Palais de la Bourse</button>
+        <button type="button" data-lyon-place="Hôtel de Ville">＋ Hôtel de Ville</button>
+        <button type="button" data-lyon-place="Chapelle de la Trinité">＋ Chapelle de la Trinité</button>
+      </div>
+      <form id="lyon-form">
+        <label for="lyon-name">Étape personnelle</label>
+        <input id="lyon-name" maxlength="200" required placeholder="Lieu, rencontre ou dédicace à vérifier">
+        <label for="lyon-time">Heure personnelle (facultative)</label>
+        <input id="lyon-time" type="time">
+        <button type="submit">Ajouter une étape</button>
+      </form>
+      <p id="lyon-status" class="state-message" role="status"></p>
+      <ol class="itinerary-list" id="lyon-list"></ol>
+      <button type="button" id="lyon-clear">Effacer mon itinéraire lyonnais</button>
     </section>
     <section class="workspace-panel" aria-labelledby="new-salon-title">
       <h2 id="new-salon-title">Préparer un autre salon</h2>
@@ -122,7 +199,7 @@
         <p id="salon-date-hint" hidden></p>
         <label for="salon-url">Site officiel</label><input id="salon-url" name="url" type="url" required placeholder="https://…">
         <label for="salon-photo">Plan du salon (image ou PDF)</label><input id="salon-photo" name="photo" type="file" accept="image/*,application/pdf,.pdf">
-        <p>Le fichier est conservé localement si tu enregistres la préparation et n’est pas envoyé à un service externe. L’aperçu détecte les aplats colorés : il fonctionne surtout avec un plan net, coloré et vu de dessus. Les contours, hauteurs et zones détectées sont à vérifier ; les photos, plans monochromes ou fonds colorés peuvent donner un mauvais résultat. L’aperçu et le cadrage ne sont pas enregistrés.</p>
+        <p>Si tu enregistres la préparation, le fichier reste dans le navigateur et est aussi envoyé à MongoDB local lorsque la synchronisation est disponible. Il n’est pas envoyé sur Internet. L’aperçu détecte les aplats colorés : il fonctionne surtout avec un plan net, coloré et vu de dessus. Les contours, hauteurs et zones détectées sont à vérifier ; les photos, plans monochromes ou fonds colorés peuvent donner un mauvais résultat. L’aperçu et le cadrage ne sont pas enregistrés.</p>
         <img id="salon-preview" class="plan-preview" alt="Aperçu de l’image du plan" hidden>
         <p id="salon-pdf-preview" hidden>PDF chargé localement.</p>
         <label for="import-page">Page du PDF à modéliser</label><input id="import-page" type="number" min="1" value="1">
@@ -149,8 +226,8 @@
       </form>
     </section>
   </div>
-  <p class="notice">Sans compte ni synchronisation : itinéraire et préparation restent dans ce navigateur, sans chiffrement par l’application. Évite les appareils partagés. Les données peuvent être effacées par le navigateur.</p>
-  <footer id="notice-2026" class="notice">Plan schématique et partiel, non affilié au Salon ; édition, dimensions et emplacements à vérifier. La boussole indique le haut du plan, pas le nord géographique. <a href="https://slpj.fr/salon/programme/" target="_blank" rel="noopener noreferrer">Programme officiel ↗</a></footer>
+  <p class="notice">Itinéraire et préparation restent dans ce navigateur et sont synchronisés avec MongoDB après connexion locale. Ces données ne sont pas chiffrées par l’application. Évite les appareils partagés.</p>
+  <footer id="notice-2026" class="notice" hidden>Plan schématique et partiel, non affilié au Salon ; édition, dimensions et emplacements à vérifier. La boussole indique le haut du plan, pas le nord géographique. <a href="https://slpj.fr/salon/programme/" target="_blank" rel="noopener noreferrer">Programme officiel ↗</a></footer>
 </div>
 <div class="overlay" id="overlay" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
