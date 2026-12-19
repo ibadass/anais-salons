@@ -46,6 +46,19 @@
     .edition-info h1{font:400 34px/1.1 Georgia,serif;margin:8px 0 12px}.edition-info p{color:#536659;font-size:14px;line-height:1.55}.edition-info a{color:#355e48}
     .edition-info .levels{margin-bottom:16px}.edition-info .edition-note{background:#fff;border:1px solid #d5ded2;border-radius:12px;padding:14px}
     #palais-detail{margin-top:12px}
+    .dream-greeting{margin:0;padding:16px 5% 6px;font:italic 400 18px/1.4 Georgia,serif;color:#4f6656}#dream-hello{color:#222a27}.dream-star{color:var(--season-accent);margin:0 .45em;font-style:normal}
+    .dream-sparkles{position:fixed;width:0;height:0;pointer-events:none;z-index:40}.dream-sparkles span{position:absolute;left:0;top:0;line-height:1;text-shadow:0 0 6px #fffaf0}
+    .love-note{border:0;border-radius:22px;padding:30px 28px 24px;width:min(440px,calc(100vw - 32px));background:#fffdf9;color:#222a27;box-shadow:0 18px 60px #1f352340;text-align:center}.love-note::backdrop{background:#1a2a2166;backdrop-filter:blur(2px)}
+    .love-note-kicker{margin:0 0 14px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--season-accent)}.love-note blockquote{margin:0}.love-note blockquote p{margin:0;font:italic 400 22px/1.45 Georgia,serif}
+    .love-note-signature{margin:16px 0 22px;font:italic 400 17px Georgia,serif;color:#536659}.love-note button{min-height:44px;padding:8px 20px;background:#293e35;border:1px solid #293e35;border-radius:9px;color:#fff;font-weight:700;font-size:13px}
+    .menu-note{display:flex;align-items:center;width:100%;min-height:44px;padding:10px;border:0;border-radius:8px;background:none;color:#35513d;font-size:13px;font-weight:700;text-align:left}.menu-note:hover{background:#f1f5ee}
+    @media(prefers-reduced-motion:no-preference){
+      .season-decor svg{animation:dream-float 9s ease-in-out infinite alternate}.season-decor svg:nth-child(2n){animation-duration:12s;animation-delay:-5s}.season-decor svg:nth-child(3n){animation-duration:15s;animation-delay:-9s}
+      .love-note[open]{animation:dream-appear .6s cubic-bezier(.2,.7,.3,1)}
+    }
+    @media(max-width:760px){.dream-greeting{font-size:16px;padding:12px 18px 4px}}
+    @keyframes dream-float{from{translate:0 -7px}to{translate:0 11px}}
+    @keyframes dream-appear{from{opacity:0;translate:0 14px;scale:.97}to{opacity:1;translate:0 0;scale:1}}
     .authors-2027{margin:-4px 0 14px}.authors-2027 summary{cursor:pointer;color:#355e48;font-weight:700;font-size:13px}.authors-2027 dl{margin:10px 0 0;font-size:13px;line-height:1.5;color:#536659}.authors-2027 dt{font-weight:700;color:#222a27;margin-top:8px}.authors-2027 dd{margin:2px 0 0}
     #palais-2026{margin-top:12px}#palais-2026 ul{margin:6px 0 10px;padding-left:18px;color:#536659;font-size:13px;line-height:1.5}#palais-2026 details summary{cursor:pointer;color:#355e48;font-weight:700;font-size:13px;margin-top:4px}#palais-2026 .section-label{margin:14px 0 4px}
     .palais-events{list-style:none;margin:0;padding:0}.palais-events li{display:grid;gap:2px;padding:9px 0;border-top:1px solid #e7e8df;color:#536659;font-size:13px;line-height:1.45}.palais-events strong{color:#222a27;font-size:14px}.palais-event-time{color:#355e48;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}#palais-add{min-height:44px;padding:8px 11px;background:#293e35;border:1px solid #293e35;border-radius:9px;color:#fff;font-size:12px;font-weight:700}#palais-add:disabled{opacity:.5}#salon-lyon-2027 .section-label{margin-top:18px}

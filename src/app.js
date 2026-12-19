@@ -10,6 +10,7 @@ import { initAuth, serverMode } from './auth.js';
 import { createCloudSync } from './cloud-sync.js';
 import { initPalaisMap, palaisRef, palaisRoomByName, palaisRoomByRef, palaisRoomPrefix } from './palais-map.js';
 import { isPdf, renderPlanPage } from './plan-render.js';
+import { initDream } from './dream.js';
 
   const colors = {exposants0:'#54894a',exposants1:'#529b8b',programme:'#c84b3c',exposition:'#454363',services:'#e39a2e',edition:'#575e52'};
   const labelPositions = {'0:K14':[625,302], '0:M8':[373,122], '1:A':[510,177]};
@@ -21,6 +22,7 @@ import { isPdf, renderPlanPage } from './plan-render.js';
   const $ = id => document.getElementById(id);
   const list = $('stand-list'), search = $('search'), overlay = $('overlay');
   const salonMenu=$('salon-menu');
+  const dream=initDream();
   salonMenu.querySelectorAll('a').forEach(link => link.addEventListener('click',() => { salonMenu.open=false; }));
   document.addEventListener('click',event => { if (!salonMenu.contains(event.target)) salonMenu.open=false; });
   document.addEventListener('keydown',event => {
@@ -712,6 +714,7 @@ import { isPdf, renderPlanPage } from './plan-render.js';
   showEdition(location.hash==='#salon-2025' ? 2025 : ['#salon-plan','#itinerary-title'].includes(location.hash) ? 2026 : 'lyon');
   initPersonalSalons({
     menu:salonMenu,
+    onChange:salons => dream.setPersonalSalons(salons),
     onOpen:salon => showEdition('personal',salon.name),
     onClose:() => { showEdition('lyon'); $('new-salon-title').scrollIntoView?.({block:'start'}); }
   }).then(api => {

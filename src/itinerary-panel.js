@@ -279,6 +279,8 @@ export function createItineraryPanel(config) {
     }
   }
 
+  const celebrate = () => document.dispatchEvent(new CustomEvent('anais:favorite-added'));
+
   async function saveFavorites(change, success) {
     if (!favoritesReady) {
       favoritesStatus.textContent = 'Les favoris ne sont pas disponibles. Vérifie le stockage du navigateur.';
@@ -344,6 +346,7 @@ export function createItineraryPanel(config) {
     const result = await saveFavorites(current => current.some(item => item.ref === ref)
       ? { value: current, result: false }
       : { value: [...current, { id: crypto.randomUUID(), name, ref }] }, 'Favori ajouté.');
+    if (result === 'saved') celebrate();
     return { result, favorite: result !== 'error' };
   }
 
@@ -394,7 +397,7 @@ export function createItineraryPanel(config) {
     const result = await saveFavorites(current => current.some(item => !item.ref && item.name === name)
       ? { value: current, result: false }
       : { value: [...current, { id: crypto.randomUUID(), name, ...(note ? { note } : {}) }] }, 'Favori ajouté.');
-    if (result === 'saved') favoriteForm.reset();
+    if (result === 'saved') { favoriteForm.reset(); celebrate(); }
   });
 
   daySelect.addEventListener('change', () => { day = daySelect.value; render(); });
