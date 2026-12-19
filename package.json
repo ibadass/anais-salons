@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "vite build && node scripts/build-sw.js",
     "preview": "vite preview --host 127.0.0.1",
     "test": "npm run build && node --test",

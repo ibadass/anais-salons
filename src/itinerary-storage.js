@@ -1,3 +1,19 @@
+export const montreuilKey = 'anais-montreuil-2026-itinerary-v1';
+export const lyonKey = 'anais-lyon-2027-itinerary-v1';
+
+export const validMontreuil = value => Array.isArray(value) && value.every(item =>
+  item && typeof item.key === 'string' && typeof item.date === 'string' &&
+  typeof item.name === 'string' && Number.isInteger(item.floor) &&
+  typeof item.standId === 'string' && (item.time === null || typeof item.time === 'string'));
+
+const lyonDays = new Set(['2027-04-02', '2027-04-03', '2027-04-04']);
+export const validLyon = value => Array.isArray(value) && value.length <= 2000 && value.every(item =>
+  item && typeof item.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.id) &&
+  lyonDays.has(item.date) && typeof item.name === 'string' && item.name.length <= 200 &&
+  item.name.trim() === item.name && item.name.length > 0 &&
+  (item.time === null || (typeof item.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(item.time))) &&
+  Object.keys(item).length === 4);
+
 export function openDraftDatabase() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('anais-salons', 1);
@@ -82,6 +98,7 @@ export function createItineraryStorage(key, valid, allowLegacyArray = false) {
       return result;
     },
     removeLegacyCopy() { localStorage.removeItem(key); },
-    subscribe(listener) { listeners.add(listener); }
+    subscribe(listener) { listeners.add(listener); },
+    close() { channel?.close(); }
   };
 }

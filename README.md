@@ -1,4 +1,4 @@
-# Anaïs, aux pays des salons du livre
+# Anaïs, aux pays des salons
 
 Application web installable issue du prototype. Elle présente un plan 3D schématique de Montreuil 2026, une recherche d'espaces, une préparation de Quais du Polar à Lyon en 2027, des itinéraires personnels et un aperçu expérimental de plans importés. Les informations sont indicatives et ne remplacent pas les documents officiels.
 
@@ -12,7 +12,11 @@ npm run build
 npm run preview
 ```
 
-Ouvre l'adresse affichée dans le terminal. Cette version ne nécessite ni MongoDB ni compte pour enregistrer les données. Le serveur de développement `npm run dev` est également disponible, mais ne permet pas de tester le mode hors ligne.
+Ouvre l'adresse affichée dans le terminal. Cette version ne nécessite ni MongoDB ni compte pour enregistrer les données.
+
+Pour développer avec rechargement automatique, lance `npm run dev` et ouvre <http://127.0.0.1:5173/>. Le serveur ne change pas de port si celui-ci est occupé : il affiche une erreur. Les changements de style s'affichent sans recharger la page ; d'autres modifications peuvent la recharger. Arrête le serveur avec `Ctrl+C` dans son terminal. Ce mode ne permet pas de tester le fonctionnement hors ligne.
+
+Les données de cette adresse restent distinctes de celles de `http://127.0.0.1:4177/` ou d'un autre port : elles ne sont pas copiées automatiquement.
 
 Pour exécuter les vérifications :
 
@@ -29,6 +33,8 @@ Ouvre l'application en ligne et attends le message « Application prête hors li
 La carte, la recherche, l'itinéraire et l'aperçu des fichiers locaux sont disponibles hors connexion après cette préparation. Les liens externes vers le plan 2025 et le programme officiel nécessitent une connexion. Le navigateur peut supprimer les données ou le cache, notamment en cas de manque d'espace ; une connexion sera alors nécessaire pour les recharger. Les mises à jour s'activent lorsque tous les onglets utilisant l'ancienne version sont fermés.
 
 Les itinéraires et la préparation, fichier compris, sont enregistrés dans IndexedDB sur cet appareil. Chaque navigateur possède sa propre copie : il n'y a pas de synchronisation entre personnes ou appareils. Les modifications d'un itinéraire sont reflétées entre onglets récents de la même origine.
+
+La section « Sauvegarder mes données » télécharge les deux itinéraires et la préparation enregistrés, y compris son fichier, au format JSON (25 Mo maximum). Pour les retrouver sur un autre navigateur ou après une perte de données, choisis ce fichier puis restaure-le : cela remplace les données de ce navigateur, y compris la préparation si la sauvegarde n'en contient pas. Ferme les autres onglets de l'application avant la restauration. Les modifications non enregistrées ne sont pas incluses. Le fichier n'est pas chiffré : conserve-le en lieu sûr et supprime les copies dont tu n'as plus besoin.
 
 La fiche Quais du Polar reprend des faits et liens officiels consultés le 10 décembre 2026. La liste d'auteurs y est partielle et provisoire ; le programme, les horaires de dédicaces et les exposants restent à vérifier auprès de l'organisateur. La maquette originale du Palais de la Bourse s'appuie sur les salles permanentes décrites par le Palais et sur le programme du festival 2026 : aucun plan des stands 2026 n'a été trouvé. Elle n'est ni un relevé du bâtiment, ni le plan du festival 2027 : positions, proportions, accès et distances sont simplifiés. Les usages 2026 indiqués ne confirment pas ceux de 2027. Choisis un étage puis une salle dans la liste ou la maquette pour l'ajouter à la journée sélectionnée ; les lieux peuvent aussi être ajoutés directement. L'itinéraire ne calcule aucun trajet ni horaire officiel. La liste reste utilisable sans WebGL.
 

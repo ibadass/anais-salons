@@ -1,7 +1,8 @@
 import './plan-donnees.js';
 import './offline.js';
 import { createLyonItinerary } from './lyon-itinerary.js';
-import { createItineraryStorage, openDraftDatabase } from './itinerary-storage.js';
+import { createItineraryStorage, openDraftDatabase, montreuilKey, validMontreuil } from './itinerary-storage.js';
+import { exportBackup, restoreBackup } from './backup.js';
 import { initPalaisMap } from './palais-map.js';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
@@ -25,16 +26,11 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
   });
   let floor = 0, selected = null, lastFocus = null, lastListStand = null, mapApi = null, selectedStand = null, selectedDay = '2026-11-28';
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-  const itineraryKey = 'anais-montreuil-2026-itinerary-v1';
   const itineraryDay = $('itinerary-day');
   const lyonItinerary=createLyonItinerary();
   let itinerary = [];
   let itineraryReady = false, itineraryRefreshVersion = 0;
-  const validItinerary = value => Array.isArray(value) && value.every(item =>
-    item && typeof item.key === 'string' && typeof item.date === 'string' &&
-    typeof item.name === 'string' && Number.isInteger(item.floor) &&
-    typeof item.standId === 'string' && (item.time === null || typeof item.time === 'string'));
-  const itineraryStorage=createItineraryStorage(itineraryKey,validItinerary,true);
+  const itineraryStorage=createItineraryStorage(montreuilKey,validMontreuil,true);
   for (let day=25;day<=30;day++) {
     const option=document.createElement('option');
     option.value=`2026-11-${day}`; option.textContent=`${day} novembre 2026`;
@@ -263,6 +259,48 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
     $('salon-status').textContent='Impossible de lire la préparation locale dans ce navigateur.';
   });
 
+  $('backup-export').addEventListener('click',async () => {
+    const button=$('backup-export');
+    button.disabled=true;
+    try {
+      const text=await exportBackup();
+      const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+      const link=document.createElement('a');
+      link.href=url; link.download='anais-salons-sauvegarde.json'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url),60000);
+      $('backup-status').textContent='Sauvegarde préparée. Conserve ce fichier en lieu sûr.';
+    } catch (error) {
+      console.error('Sauvegarde impossible :',error);
+      $('backup-status').textContent=`Sauvegarde impossible : ${error.message}`;
+    } finally { button.disabled=false; }
+  });
+  $('backup-restore').addEventListener('click',async () => {
+    const input=$('backup-file'), file=input.files[0];
+    if (!file) { $('backup-status').textContent='Choisis un fichier de sauvegarde.'; return; }
+    if (!confirm('Remplacer les deux itinéraires et la préparation de ce navigateur par cette sauvegarde ? Les modifications non enregistrées seront perdues. Ferme les autres onglets de l’application avant de continuer.')) return;
+    const button=$('backup-restore');
+    button.disabled=true;
+    let restored=false;
+    try {
+      const backup=await restoreBackup(file);
+      restored=true;
+      displayDraft(backup.preparation);
+      $('salon-fields').disabled=false;
+      $('salon-status').textContent=backup.preparation ? 'Préparation restaurée dans ce navigateur.' : 'Aucune préparation dans la sauvegarde.';
+      const refreshed=await Promise.all([refreshItinerary(),lyonItinerary.refresh()]);
+      if (refreshed.some(result => !result)) throw new Error('Recharge la page pour afficher les données.');
+      $('itinerary-status').textContent='Itinéraire restauré dans ce navigateur.';
+      $('lyon-status').textContent='Itinéraire restauré dans ce navigateur.';
+      input.value='';
+      $('backup-status').textContent='Sauvegarde restaurée dans ce navigateur.';
+    } catch (error) {
+      console.error('Restauration impossible :',error);
+      $('backup-status').textContent=restored
+        ? `Données restaurées, mais affichage non actualisé : ${error.message}`
+        : `Restauration impossible : ${error.message}`;
+    } finally { button.disabled=false; }
+  });
+
   function visibleStands() {
     const query = normalize(search.value);
     return stands.filter(s => s.floor === floor && normalize(`${s.name} ${s.id}`).includes(query));
@@ -327,7 +365,7 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
   function setFloor(nextFloor) {
     floor = nextFloor; selected = null;
     document.querySelectorAll('#salon-plan .level').forEach(item => item.setAttribute('aria-pressed',String(Number(item.dataset.floor) === floor)));
-    $('map-floor').textContent = `Niveau ${floor} · plan indicatif`;
+    $('map-floor').textContent = `Niveau ${floor}`;
     $('stairs-list').textContent=`Escaliers et escalators : niveau ${1-floor} ${floor===0?'↑':'↓'}`;
     $('stairs-list').setAttribute('aria-label',`Passer au niveau ${1-floor} par les escaliers ou escalators`);
     renderList();
@@ -830,9 +868,10 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
   salonMenu.querySelector('a[href="#salon-2025"]').addEventListener('click',() => showEdition(2025));
   salonMenu.querySelector('a[href="#salon-lyon-2027"]').addEventListener('click',() => showEdition('lyon'));
   salonMenu.querySelector('a[href="#itinerary-title"]').addEventListener('click',() => showEdition(2026));
+  salonMenu.querySelector('a[href="#lyon-itinerary-title"]').addEventListener('click',() => showEdition('lyon'));
   window.addEventListener('hashchange',() => {
     if(location.hash==='#salon-2025') showEdition(2025);
-    if(location.hash==='#salon-lyon-2027') showEdition('lyon');
+    if(['#salon-lyon-2027','#lyon-itinerary-title'].includes(location.hash)) showEdition('lyon');
     if(location.hash==='#salon-plan' || location.hash==='#itinerary-title') showEdition(2026);
   });
   showEdition(location.hash==='#salon-2025' ? 2025 : ['#salon-plan','#itinerary-title'].includes(location.hash) ? 2026 : 'lyon');

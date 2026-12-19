@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f2eb">
-  <title>Anaïs, aux pays des ... salons du livre</title>
-  <meta name="description" content="Explorez les salons du livre à votre rythme.">
+  <title>Anaïs, aux pays des ... salons</title>
+  <meta name="description" content="Explorez les salons à votre rythme.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -48,20 +48,22 @@
 </div>
 <div class="app">
   <header>
-    <div class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="brand-gradient" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#f2a94f"/><stop offset=".5" stop-color="#d65d81"/><stop offset="1" stop-color="#7054a0"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="17" fill="url(#brand-gradient)"/><rect x="7" y="7" width="50" height="50" rx="13" fill="none" stroke="#fffaf4" stroke-width="2.5"/><circle cx="49" cy="15" r="2.8" fill="#fffaf4"/><circle cx="32" cy="29" r="14" fill="none" stroke="#fffaf4" stroke-width="2"/><path d="M25.5 35 32 20l6.5 15M28 30h8" fill="none" stroke="#fffaf4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 42c7-2 13-.8 18 2.5 5-3.3 11-4.5 18-2.5v7c-7-2-13-.8-18 2.5-5-3.3-11-4.5-18-2.5Zm18 2.5v7" fill="#fffaf4" stroke="#fffaf4" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 45.3c5-.7 8 .1 11 1.7m17-1.7c-5-.7-8 .1-11 1.7" fill="none" stroke="#c76b78" stroke-width="1.2" stroke-linecap="round"/></svg><div><strong>Anaïs, aux pays des ... salons du livre</strong><small>Explorez à votre rythme</small></div></div>
-    <span class="demo-pill">Plan indicatif</span>
+    <div class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="brand-gradient" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#f2a94f"/><stop offset=".5" stop-color="#d65d81"/><stop offset="1" stop-color="#7054a0"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="17" fill="url(#brand-gradient)"/><rect x="7" y="7" width="50" height="50" rx="13" fill="none" stroke="#fffaf4" stroke-width="2.5"/><circle cx="49" cy="15" r="2.8" fill="#fffaf4"/><circle cx="32" cy="29" r="14" fill="none" stroke="#fffaf4" stroke-width="2"/><path d="M25.5 35 32 20l6.5 15M28 30h8" fill="none" stroke="#fffaf4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 42c7-2 13-.8 18 2.5 5-3.3 11-4.5 18-2.5v7c-7-2-13-.8-18 2.5-5-3.3-11-4.5-18-2.5Zm18 2.5v7" fill="#fffaf4" stroke="#fffaf4" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 45.3c5-.7 8 .1 11 1.7m17-1.7c-5-.7-8 .1-11 1.7" fill="none" stroke="#c76b78" stroke-width="1.2" stroke-linecap="round"/></svg><div><strong>Anaïs, aux pays des ... salons</strong><small>Explorez à votre rythme</small></div></div>
   </header>
   <p class="notice" id="offline-status" role="status">Préparation du mode hors ligne…</p>
-  <nav class="salon-navigation" aria-label="Choisir un salon">
+  <nav class="salon-navigation" aria-label="Salons et navigation">
     <details class="salon-menu" id="salon-menu">
-      <summary aria-label="Menu : salons et navigation"><span class="salon-menu-label">Salons · Quais du Polar - Lyon 2027</span><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+      <summary aria-label="Menu : salons et navigation"><span class="salon-menu-label">Salons · Quais du Polar - Lyon 2027</span><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="mobile-menu-label">Menu</span></summary>
       <div class="salon-menu-links">
         <div role="group" aria-label="SLPJ - Montreuil 2026">
           <a href="#salon-plan" aria-label="SLPJ - Montreuil 2026">SLPJ - Montreuil 2026</a>
           <a class="mobile-menu-item" href="#itinerary-title" aria-label="Mon itinéraire pour SLPJ - Montreuil 2026">Mon itinéraire</a>
         </div>
         <div role="group" aria-label="SLPJ - Montreuil 2025"><a href="#salon-2025" aria-label="SLPJ - Montreuil 2025">SLPJ - Montreuil 2025</a></div>
-        <div role="group" aria-label="Quais du Polar - Lyon 2027"><a href="#salon-lyon-2027">Quais du Polar - Lyon 2027</a></div>
+        <div role="group" aria-label="Quais du Polar - Lyon 2027">
+          <a href="#salon-lyon-2027">Quais du Polar - Lyon 2027</a>
+          <a class="mobile-menu-item" href="#lyon-itinerary-title" aria-label="Mon itinéraire pour Quais du Polar - Lyon 2027">Mon itinéraire</a>
+        </div>
         <a href="#new-salon-title">＋ Ajouter un salon</a>
       </div>
     </details>
@@ -91,7 +93,7 @@
     <section class="map-shell" aria-label="Plan interactif en trois dimensions">
       <div id="map"></div>
       <div class="map-error" id="map-error" role="status" hidden></div>
-      <div class="map-top"><div class="map-title"><strong>Vue du salon</strong><span id="map-floor">Niveau 0 · plan indicatif</span></div><button id="reset" type="button">↺ &nbsp;Recentrer</button></div>
+      <div class="map-top"><div class="map-title"><strong>Vue du salon</strong><span id="map-floor">Niveau 0</span></div><button id="reset" type="button">↺ &nbsp;Recentrer</button></div>
       <div class="map-bottom"><div class="gesture"><strong>Manipuler le plan</strong><span class="gesture-desktop">Glisser : déplacer · clic droit + glisser : tourner et incliner<br>Molette : zoomer</span><span class="gesture-mobile">1 doigt : déplacer · 2 doigts : pincer, tourner ou incliner</span></div><div class="map-actions"><button id="compass" class="compass" type="button" aria-label="Réorienter vers le haut du plan" title="Réorienter vers le haut du plan, sans changer le zoom"><span class="compass-arrow" id="compass-arrow" aria-hidden="true">▲</span><span>Plan</span></button><button id="zoom-in" type="button" aria-label="Zoomer">＋</button></div></div>
     </section>
   </main>
@@ -211,13 +213,23 @@
         <p class="state-message" id="salon-status" role="status">Chargement de la préparation locale…</p>
       </form>
     </section>
+    <section class="workspace-panel" aria-labelledby="backup-title">
+      <h2 id="backup-title">Sauvegarder mes données</h2>
+      <p>Télécharge les deux itinéraires et la préparation enregistrés, avec son fichier. La sauvegarde n’est pas chiffrée : conserve-la en lieu sûr.</p>
+      <button type="button" id="backup-export">Télécharger ma sauvegarde</button>
+      <label for="backup-file">Fichier de sauvegarde à restaurer (25 Mo maximum)</label>
+      <input id="backup-file" type="file" accept=".json,application/json">
+      <p>La restauration remplace les données de ce navigateur. Ferme les autres onglets de l’application avant de continuer.</p>
+      <button type="button" id="backup-restore">Restaurer la sauvegarde</button>
+      <p class="state-message" id="backup-status" role="status"></p>
+    </section>
   </div>
   <p class="notice">Itinéraires et préparation restent dans ce navigateur, sans synchronisation ni sauvegarde automatique. Ces données ne sont pas chiffrées par l’application. Évite les appareils partagés.</p>
   <footer id="notice-2026" class="notice" hidden>Plan schématique et partiel, non affilié au Salon ; édition, dimensions et emplacements à vérifier. La boussole indique le haut du plan, pas le nord géographique. <a href="https://slpj.fr/salon/programme/" target="_blank" rel="noopener noreferrer">Programme officiel ↗</a></footer>
 </div>
 <div class="overlay" id="overlay" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-    <div class="sheet-top"><span class="sheet-tag">Plan indicatif</span><button class="close" id="close" type="button" aria-label="Fermer">×</button></div>
+    <div class="sheet-top"><button class="close" id="close" type="button" aria-label="Fermer">×</button></div>
     <h2 id="sheet-title"></h2><div class="sheet-sub" id="sheet-sub"></div>
     <div class="sheet-box"><strong>Horaires</strong><p id="sheet-hours"></p><button class="sheet-action" id="add-stand" type="button">Ajouter cet espace à ma journée sélectionnée ci-dessous</button><p class="event-status" id="sheet-feedback" role="status"></p></div>
     <div class="sheet-box"><strong>Programme</strong><p>Le programme n’est pas intégré à l’application. Une connexion est nécessaire pour consulter le site officiel.</p><a href="https://slpj.fr/salon/programme/" target="_blank" rel="noopener noreferrer">Voir le programme officiel ↗</a></div>
