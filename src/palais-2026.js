@@ -8,6 +8,7 @@ export const palais2026Sources = {
   programme: 'https://quaisdupolar.com/wp-content/uploads/2026/05/QDP26_Programme.pdf',
   conferences: 'https://quaisdupolar.com/wp-content/uploads/2026/03/Programme-Conferences-QDP2026.pdf',
   dedicaces: 'https://quaisdupolar.com/la-programmation/les-dedicaces/',
+  auteurs: 'https://quaisdupolar.com/wp-content/uploads/2026/02/QDP26_ANNONCE_AUTEURS_FR_1202026.pdf',
   checkedOn: '2026-12-19'
 };
 
@@ -72,6 +73,33 @@ const garnier = [
     moderator: 'Hubert Artus', guests: ['John Langan (États-Unis)', 'Lee Heejoo (Corée du Sud)', 'Sarai Walker (États-Unis)'] }
 ];
 
+// Auteurs et autrices invités par le festival en 2026 (liste officielle, annulations retirées).
+// Toutes les dédicaces avaient lieu dans la Grande Librairie ; le stand de libraire de chacun n'a pas été publié.
+export const authors2026 = [
+  ['Angleterre', ['M. J. Arlidge', 'Matthew Blake', 'L. M. Chilton', 'Jonathan Coe', 'R. J. Ellory', 'Nick Harkaway', 'Peter James', 'Diane Jeffrey', 'D. B. John', 'Thomas R. Weaver']],
+  ['Belgique', ['Sandrine Goeyvaerts', 'Anne-Sophie Kalbfleisch', 'Clarence Pitz']],
+  ['Canada', ['Victoria Charlton', 'Shari Lapena', 'Andrée A. Michaud', 'Robert Pobi']],
+  ['Corée du Sud', ['Kang Ji-Young', 'Lee Heejoo']],
+  ['Danemark', ['Søren Sveistrup']],
+  ['Écosse', ['Chris Brookmyre', 'Abir Mukherjee']],
+  ['Espagne', ['Víctor del Árbol', 'Rosa Montero', 'Dolores Redondo']],
+  ['États-Unis', ['Jake Adelstein', 'S. A. Cosby', 'John Langan', 'Sarai Walker', 'Henry Wise']],
+  ['Finlande', ['Arttu Tuominen']],
+  ['France', ['Frédéric Andréi', 'Nathacha Appanah', 'Arbon', 'Ingrid Astier', 'Jacques Attali', 'Olivier Bal', 'Olivier Barde-Cabuçon', 'Sarah Barthère', 'Mehdi Bayad', 'Mathilde Beaussault', 'Nicolas Beuglet', 'Guillaume Bianco', 'Dahlia Blake', 'Jean-Christophe Boccou', 'Olivier Bocquet', 'Pierre Boisserie', 'Hervé Bourhis', 'Thomas Bronnec', 'Gwenaël Bulteau', 'Michel Bussi', 'Cécile Cabanac', 'Nathalie A. Cabrol', 'Cyril Carrère', 'Alexis Chabert', 'Julien Chavanes', 'Olivier Ciechelski', 'Agnès Colomb', 'Nadia Coste', 'Hélène Couturier', 'Damien Igor Delhomme', 'Sonja Delzongle', 'Céline Denjean', 'Ingrid Desjours', 'Benjamin Dierstein', 'Laurent Dorner', 'Nicolas Druart', 'Marion Dubreuil', 'Vincent Ejarque', 'Natasha Farrant', 'Éric Fouassier', 'Simon François', 'Arthur Frayer-Laleix', 'Paul Gasnier', 'Cyril Gay', 'Catherine Girard', 'Maxime Girardeau', 'Victor Guilbert', 'Laurent Guillaume', 'Johana Gustawsson', 'Armelle Hérisson', 'Ivan Jablonka', 'Norman Jangot', 'David S. Khara', 'Koe’', 'Hugues Labiano', 'Meï Lepage', 'Henri Lœvenbruck', 'Jérôme Loubry', 'Sandrine Lucchini', 'Joseph Macé-Scaron', 'Mo Malø', 'McSkyz', 'Frasse Mikardsson', 'Bernard Minier', 'Max Monnehay', 'Guillaume Musso', 'Olivier Norek', 'Tarik Noui', 'Philippe Pelaez', 'Alice Pol', 'Mabrouck Rachedi', 'Pétronille Rostagnat', 'Delphine Saubaber', 'Tristan Saule', 'Elena Sender', 'Anouk Shutterberg', 'Christel Sire-Coupet', 'Jean-Marc Souvira', 'Niko Tackian', 'Colin Thibert', 'Franck Thilliez', 'Jean-Christophe Tixier', 'Bruce Toussaint', 'Olivier Truc', 'Lucas Varela', 'François Warzala', 'Yello', 'Daniel Zagury']],
+  ['Irlande', ['Catherine Ryan Howard']],
+  ['Islande', ['Eva Björg Ægisdóttir']],
+  ['Italie', ['Leo Giorda', 'Gilda Piersanti']],
+  ['Nigeria', ['Oyinkan Braithwaite']],
+  ['Norvège', ['Thomas Enger']],
+  ['Pologne', ['Jakub Szamałek']],
+  ['Portugal', ['J. R. dos Santos']],
+  ['République Tchèque', ['Petra Klabouchová']],
+  ['Serbie', ['Oto Oltvanji']],
+  ['Suède', ['Maria Grund', 'Karin Smirnoff']],
+  ['Ukraine', ['Andreï Kourkov']]
+];
+export const cancelledAuthors2026 = ['David Peace', 'Don Winslow'];
+
 const conferenceRoom = 'Salle de conférences : tables rondes d’une heure, en entrée libre dans la limite des places disponibles.';
 
 export const palais2026Rooms = {
@@ -89,6 +117,7 @@ export const palais2026Rooms = {
         'Tiphaine Corbet, Yves Feltrin, Amos Frappa, Nicole Gonthier, Miles Hyman, Yann Le Bec, Éric Libiot, Michel Montheillet, Aslak Nore, Stanislas Petrosky, Jacky Schwartzmann, Lionel Tran, Teresa Valero'
       ] }
     ],
+    authors: authors2026,
     events: [
       { day: '2026-04-03', start: '19:00', kind: 'Soirée', title: 'Annonce des prix du festival',
         note: 'Prix des Lecteurs, Prix Le Point du polar européen, Prix Polar et Justice, Prix Polar en séries, Prix BD, Prix jeunesse, prix des bibliothécaires, Court Polar et concours de nouvelles.' }

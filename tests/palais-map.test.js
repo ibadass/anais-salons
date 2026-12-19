@@ -50,6 +50,7 @@ test('les salles restent sélectionnables et ajoutables par étage sans WebGL', 
     assert.equal(corbeille.attributes['aria-pressed'], 'true');
     assert.equal(elements['palais-2026'].hidden, false);
     assert.match(elements['palais-2026'].children[0].textContent, /Librairie et dédicaces/);
+    assert(elements['palais-2026'].children.some(child => /Les 132 auteurs et autrices/.test(child.children?.[0]?.textContent)));
     elements['palais-add'].click();
     assert.deepEqual(added, ['Palais de la Bourse — Salle de la Corbeille']);
     floors[1].click();

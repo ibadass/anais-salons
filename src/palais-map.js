@@ -1,4 +1,4 @@
-import { eventsByDay, formatSlot, palais2026Rooms, palaisUsages } from './palais-2026.js';
+import { cancelledAuthors2026, eventsByDay, formatSlot, palais2026Rooms, palaisUsages } from './palais-2026.js';
 
 const rooms = [
   {
@@ -59,6 +59,15 @@ function renderRoom2026(panel, room) {
     const list = node('ul');
     list.append(...group.items.map(item => node('li', item)));
     panel.append(node('p', group.title, 'form-hint'), list);
+  }
+  if (info.authors?.length) {
+    const total = info.authors.reduce((count, [, names]) => count + names.length, 0);
+    const details = node('details'), list = node('dl', undefined, 'author-list');
+    details.append(node('summary', `Les ${total} auteurs et autrices du festival en dédicace`),
+      node('p', `Chacun·e dédicaçait ici selon son planning ; le stand de libraire précis n’a pas été publié. Annulés : ${cancelledAuthors2026.join(', ')}.`, 'form-hint'));
+    for (const [country, names] of info.authors) list.append(node('dt', `${country} · ${names.length}`), node('dd', names.join(', ')));
+    details.append(list);
+    panel.append(details);
   }
   const days = eventsByDay(room.id);
   if (!days.length) return;
