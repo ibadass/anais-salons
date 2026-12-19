@@ -29,12 +29,25 @@ const rooms = [
   }
 ];
 
-export async function initPalaisMap(addToItinerary) {
+export const palaisRef = room => `palais:${room.id}`;
+export const palaisRoomPrefix = 'Palais de la Bourse — ';
+export const palaisRoomByRef = ref => rooms.find(room => palaisRef(room) === ref);
+export const palaisRoomByName = name => rooms.find(room => name === `${palaisRoomPrefix}${room.name}`);
+
+const noMarks = { favorites: new Set(), planned: new Set() };
+
+/**
+ * Maquette du Palais de la Bourse. `hooks` (facultatif) relie la maquette aux favoris et à l’itinéraire :
+ * toggleFavorite(room), marks() → { favorites, planned } (références), onReady(api).
+ */
+export async function initPalaisMap(addToItinerary, hooks = {}) {
   const $ = id => document.getElementById(id);
   const list = $('palais-rooms'), container = $('palais-map');
   let floor = 0, selected = null, renderedFloor = null, updateScene = () => {};
+  const currentMarks = () => hooks.marks?.() ?? noMarks;
 
   function render() {
+    const marks = currentMarks();
     if (renderedFloor !== floor) {
       list.replaceChildren();
       for (const room of rooms.filter(item => item.floor === floor)) {
@@ -42,30 +55,51 @@ export async function initPalaisMap(addToItinerary) {
         button.type = 'button';
         button.dataset.roomId = room.id;
         button.className = 'stand-item';
-        button.textContent = room.name;
         button.addEventListener('click', () => select(room));
         list.append(button);
       }
       renderedFloor = floor;
     }
     list.querySelectorAll('button').forEach(button => {
+      const room = rooms.find(item => item.id === button.dataset.roomId);
       const active = selected?.id === button.dataset.roomId;
+      const badges = `${marks.favorites.has(palaisRef(room)) ? ' ★' : ''}${marks.planned.has(palaisRef(room)) ? ' 📍' : ''}`;
+      button.textContent = `${room.name}${badges}`;
+      button.setAttribute('aria-label', `${room.name}${badges.includes('★') ? ', favori' : ''}${badges.includes('📍') ? ', dans ta journée' : ''}`);
       button.classList.toggle('selected', active);
       button.setAttribute('aria-pressed', String(active));
     });
+    const favoriteButton = $('palais-favorite');
+    if (favoriteButton) {
+      favoriteButton.disabled = !selected;
+      favoriteButton.textContent = selected && marks.favorites.has(palaisRef(selected)) ? '★ Retirer des favoris' : '☆ Ajouter aux favoris';
+    }
     $('palais-detail-title').textContent = selected?.name ?? 'Choisis une salle';
     $('palais-detail-text').textContent = selected?.description ?? 'Sélectionne un volume ou une salle dans la liste.';
     $('palais-add').disabled = !selected;
     document.querySelectorAll('[data-palais-floor]').forEach(button =>
       button.setAttribute('aria-pressed', String(Number(button.dataset.palaisFloor) === floor)));
     $('palais-floor-label').textContent = `${floor === 0 ? 'Rez-de-chaussée' : '1er étage'} · maquette indicative`;
-    updateScene(floor, selected?.id);
+    updateScene(floor, selected?.id, marks);
   }
 
   function select(room) {
     selected = room;
     render();
   }
+
+  $('palais-favorite')?.addEventListener('click', () => { if (selected) hooks.toggleFavorite?.(selected); });
+  hooks.onReady?.({
+    showRoom(id) {
+      const room = rooms.find(item => item.id === id);
+      if (!room) return;
+      floor = room.floor;
+      selected = room;
+      render();
+      container.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    },
+    refreshMarks: () => render()
+  });
 
   document.querySelectorAll('[data-palais-floor]').forEach(button => button.addEventListener('click', () => {
     floor = Number(button.dataset.palaisFloor);
@@ -74,7 +108,7 @@ export async function initPalaisMap(addToItinerary) {
   }));
   $('palais-add').addEventListener('click', () => {
     if (selected) {
-      addToItinerary(`Palais de la Bourse — ${selected.name}`);
+      addToItinerary(`${palaisRoomPrefix}${selected.name}`, { ref: palaisRef(selected) });
       $('lyon-itinerary-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
@@ -142,9 +176,13 @@ export async function initPalaisMap(addToItinerary) {
       groups[room.floor].add(block);
       meshes.push(block);
     }
-    updateScene = (activeFloor, selectedId) => {
+    updateScene = (activeFloor, selectedId, marks = noMarks) => {
       groups.forEach((group, index) => { group.visible = index === activeFloor; });
-      meshes.forEach(mesh => mesh.material.emissive.set(mesh.userData.room.id === selectedId ? '#344a35' : '#000000'));
+      meshes.forEach(mesh => {
+        const room = mesh.userData.room, ref = palaisRef(room);
+        const glow = room.id === selectedId ? '#344a35' : marks.planned.has(ref) ? '#1d4f6e' : marks.favorites.has(ref) ? '#6b5412' : '#000000';
+        mesh.material.emissive.set(glow);
+      });
     };
     const reset = () => {
       controls.enableDamping = false;

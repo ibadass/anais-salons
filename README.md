@@ -1,6 +1,6 @@
 # Anaïs, aux pays des salons
 
-Application web installable issue du prototype. Elle présente un plan 3D schématique de Montreuil 2026, une recherche d'espaces, une préparation de Quais du Polar à Lyon en 2027, des itinéraires personnels et un aperçu expérimental de plans importés. Les informations sont indicatives et ne remplacent pas les documents officiels.
+Application web installable issue du prototype. Elle présente un plan 3D schématique de Montreuil 2026, une recherche d'espaces, une maquette indicative de Quais du Polar à Lyon en 2027, des salons personnels avec itinéraires, favoris et plans annotables, et un aperçu expérimental de plans importés. Les informations sont indicatives et ne remplacent pas les documents officiels.
 
 ## Lancer l'application
 
@@ -8,15 +8,39 @@ Avec Node.js 22.13 ou une version ultérieure :
 
 ```sh
 npm ci
+npm start
+```
+
+La première commande installe les dépendances ; ensuite, `npm start` suffit pour lancer l'application et ouvrir le navigateur sur <http://127.0.0.1:5173/>. Arrête le serveur avec `Ctrl+C` dans son terminal.
+
+Pour tester la version construite et le mode hors ligne :
+
+```sh
 npm run build
 npm run preview
 ```
 
-Ouvre l'adresse affichée dans le terminal. Cette version ne nécessite ni MongoDB ni compte pour enregistrer les données.
+Ouvre l'adresse affichée dans le terminal. L'application ne nécessite ni MongoDB ni compte pour enregistrer les données.
 
 Pour développer avec rechargement automatique, lance `npm run dev` et ouvre <http://127.0.0.1:5173/>. Le serveur ne change pas de port si celui-ci est occupé : il affiche une erreur. Les changements de style s'affichent sans recharger la page ; d'autres modifications peuvent la recharger. Arrête le serveur avec `Ctrl+C` dans son terminal. Ce mode ne permet pas de tester le fonctionnement hors ligne.
 
 Les données de cette adresse restent distinctes de celles de `http://127.0.0.1:4177/` ou d'un autre port : elles ne sont pas copiées automatiquement.
+
+## Comptes et synchronisation (serveur local)
+
+Seules deux personnes peuvent se connecter : `admin` et `anaïs` (« anais » est accepté). Elles ont les mêmes droits et **partagent les mêmes données** : ce que l'une enregistre apparaît chez l'autre. Il n'existe aucune inscription. Cette partie demande Docker et n'est active que sur <http://127.0.0.1:4177/>.
+
+```sh
+npm run local:setup   # crée .env.local (mots de passe MongoDB), une seule fois
+npm run local:start   # construit et lance MongoDB + l'application sur 127.0.0.1:4177
+npm run local:users   # crée les comptes manquants et affiche leurs mots de passe générés
+```
+
+Les mots de passe ne s'affichent qu'une fois et ne sont pas récupérables : conserve-les. Pour en générer un nouveau : `npm run local:users -- --reset admin` (ou `--reset anaïs`). Cinq échecs de connexion bloquent le compte concerné pendant quinze minutes, sans bloquer l'autre.
+
+Fonctionnement : les données restent d'abord enregistrées sur l'appareil (l'application marche hors connexion), puis une sauvegarde unique est synchronisée avec le serveur après chaque modification, au retour sur l'onglet et chaque minute. Les plans y sont inclus (25 Mo au total, comme la sauvegarde). Si les deux côtés ont changé, ou si un appareil contenant déjà des données se connecte pour la première fois, l'application montre un résumé des deux versions et demande laquelle garder ; refuser ne modifie rien. « Se déconnecter » envoie les dernières modifications, puis efface les données de cet appareil. Hors connexion, une personne déjà connectée sur l'appareil garde l'accès à ses données locales ; la session serveur dure huit heures.
+
+Limites : l'accès est limité à `127.0.0.1` et `localhost` (liste d'hôtes du serveur) et sans HTTPS ; pour l'héberger ailleurs, il faudra HTTPS, cookie `Secure` et un nom de domaine autorisé. Les données du serveur sont dans la base MongoDB (GridFS) du volume Docker et ne sont pas chiffrées.
 
 Pour exécuter les vérifications :
 
@@ -32,9 +56,18 @@ Ouvre l'application en ligne et attends le message « Application prête hors li
 
 La carte, la recherche, l'itinéraire et l'aperçu des fichiers locaux sont disponibles hors connexion après cette préparation. Les liens externes vers le plan 2025 et le programme officiel nécessitent une connexion. Le navigateur peut supprimer les données ou le cache, notamment en cas de manque d'espace ; une connexion sera alors nécessaire pour les recharger. Les mises à jour s'activent lorsque tous les onglets utilisant l'ancienne version sont fermés.
 
-Les itinéraires et la préparation, fichier compris, sont enregistrés dans IndexedDB sur cet appareil. Chaque navigateur possède sa propre copie : il n'y a pas de synchronisation entre personnes ou appareils. Les modifications d'un itinéraire sont reflétées entre onglets récents de la même origine.
+Les itinéraires, favoris, salons personnels, repères et plans (fichiers compris) sont enregistrés dans IndexedDB sur cet appareil. Chaque navigateur possède sa propre copie : il n'y a pas de synchronisation entre personnes ou appareils. Les modifications d'un itinéraire sont reflétées entre onglets récents de la même origine.
 
-La section « Sauvegarder mes données » télécharge les deux itinéraires et la préparation enregistrés, y compris son fichier, au format JSON (25 Mo maximum). Pour les retrouver sur un autre navigateur ou après une perte de données, choisis ce fichier puis restaure-le : cela remplace les données de ce navigateur, y compris la préparation si la sauvegarde n'en contient pas. Ferme les autres onglets de l'application avant la restauration. Les modifications non enregistrées ne sont pas incluses. Le fichier n'est pas chiffré : conserve-le en lieu sûr et supprime les copies dont tu n'as plus besoin.
+### Préparer ses salons
+
+- **Mes salons** : en plus de Montreuil 2026 et de Quais du Polar 2027, tu peux créer jusqu'à 30 salons personnels (nom, lieu, dates de début et de fin de 31 jours au plus, site officiel, plan facultatif). Chacun a son propre itinéraire, ses favoris et ses repères, et apparaît dans le menu. Supprimer un salon efface aussi son itinéraire, ses favoris, son plan et ses repères.
+- **Favoris et notes** : depuis la fiche d'un espace de Montreuil, la liste des salles du Palais, un repère de plan personnel ou le formulaire « Mes favoris », garde un lieu à voir avec une courte note, puis ajoute-le à une journée. Les espaces favoris (★) et ceux de la journée affichée (📍) sont signalés dans les listes et, pour Montreuil et le Palais, sur la maquette 3D.
+- **Journée** : chaque étape peut être modifiée (intitulé, lieu, heure, durée, note) et la journée peut s'afficher dans « Mon ordre » ou par ordre chronologique. Un chevauchement n'est signalé que si les deux étapes ont une heure et une durée ; il ne bloque rien. Les étapes sans heure restent utilisables.
+- **Événements de programme** : saisis toi-même un événement avec titre, lieu, horaires, note, lien source et date de vérification. L'application ne reprend aucun programme officiel ; une information sans date de vérification est présentée comme non confirmée.
+- **Plan personnel** : l'image ou le PDF d'un salon personnel s'affiche en 2D et tu y places à la main des repères nommés (au toucher ou en saisissant des pourcentages). Un repère peut être mis en favori et ajouté à une journée ; depuis l'étape, « Voir » l'affiche sur la bonne page. Tu restes responsable de vérifier le plan, son édition et tes droits d'utilisation. L'aperçu 3D reste expérimental, séparé et non enregistré.
+- **Imprimer ou partager** : « Imprimer la journée » prépare une liste lisible sans carte ni connexion. « Préparer un texte à partager » affiche un texte modifiable de la seule journée choisie (notes exclues par défaut) à copier ou partager : rien n'est envoyé automatiquement. Les informations manquantes ne sont pas inventées.
+
+La section « Sauvegarder mes données » télécharge au format JSON (25 Mo maximum) les deux itinéraires intégrés, leurs favoris, les salons personnels avec leurs étapes, favoris, repères et plan. Pour les retrouver sur un autre navigateur ou après une perte de données, choisis ce fichier puis restaure-le : un résumé du fichier et des données actuelles qui seront remplacées s'affiche, et tu peux annuler. La restauration remplace toutes les données de ce navigateur. Ferme les autres onglets de l'application avant la restauration. Les modifications non enregistrées ne sont pas incluses. Les sauvegardes de la version précédente restent lisibles : leur préparation devient un salon personnel. Le fichier n'est pas chiffré : conserve-le en lieu sûr et supprime les copies dont tu n'as plus besoin. Après une dizaine de modifications, ou deux semaines avec des modifications non sauvegardées, un rappel s'affiche ; il peut être reporté d'une semaine. Une sauvegarde chiffrée, la synchronisation entre appareils, les rappels système et le calcul de trajet ne sont pas disponibles.
 
 La fiche Quais du Polar reprend des faits et liens officiels consultés le 10 décembre 2026. La liste d'auteurs y est partielle et provisoire ; le programme, les horaires de dédicaces et les exposants restent à vérifier auprès de l'organisateur. La maquette originale du Palais de la Bourse s'appuie sur les salles permanentes décrites par le Palais et sur le programme du festival 2026 : aucun plan des stands 2026 n'a été trouvé. Elle n'est ni un relevé du bâtiment, ni le plan du festival 2027 : positions, proportions, accès et distances sont simplifiés. Les usages 2026 indiqués ne confirment pas ceux de 2027. Choisis un étage puis une salle dans la liste ou la maquette pour l'ajouter à la journée sélectionnée ; les lieux peuvent aussi être ajoutés directement. L'itinéraire ne calcule aucun trajet ni horaire officiel. La liste reste utilisable sans WebGL.
 
@@ -44,15 +77,15 @@ Les données des différentes origines web sont distinctes : `localhost` et `127
 
 ## Données de l'ancienne version
 
-Sur chaque origine et profil de navigateur déjà utilisés, ferme tous les anciens onglets, puis ouvre la nouvelle version à la même adresse. Les itinéraires existants y sont copiés automatiquement de `localStorage` vers IndexedDB ; la préparation y était déjà enregistrée. Les anciennes copies des itinéraires restent dans `localStorage` par précaution jusqu'à leur effacement via les boutons de l'application. Si la migration échoue, les copies d'origine restent intactes et l'application affiche une erreur.
+Sur chaque origine et profil de navigateur déjà utilisés, ferme tous les anciens onglets, puis ouvre la nouvelle version à la même adresse. Les itinéraires existants y sont copiés automatiquement de `localStorage` vers IndexedDB. L'ancienne « préparation » (un seul salon, avec son fichier) devient automatiquement un salon personnel au premier lancement de la nouvelle version, puis sa copie d'origine est supprimée ; si l'année seule avait été enregistrée, les dates sont à compléter avec « Modifier ce salon ». Les anciennes copies des itinéraires restent dans `localStorage` par précaution jusqu'à leur effacement via les boutons de l'application. Si la migration échoue, les copies d'origine restent intactes et l'application affiche une erreur.
 
-La nouvelle version ne se connecte plus à MongoDB et n'importe pas les données présentes uniquement dans cette base. Le volume Docker, le compte et `.env.local` restent inchangés. Pour récupérer une donnée uniquement présente dans MongoDB, utilise d'abord l'ancienne version sur l'origine souhaitée et synchronise-la avant la mise à jour. Conserve le volume et `.env.local` si tu souhaites pouvoir accéder de nouveau à ces données ; ne partage pas les identifiants.
+Le serveur local (voir « Comptes et synchronisation ») se reconnecte à MongoDB, mais n'importe pas les anciennes données des collections `states` : elles restent dans la base, inutilisées. Pour les récupérer, utilise d'abord l'ancienne version sur l'origine souhaitée et synchronise-la avant la mise à jour, puis restaure ou saisis-les dans la nouvelle. Conserve le volume Docker et `.env.local` ; ne partage pas les identifiants.
 
 ## Confidentialité et limites
 
-- Cette version ne comporte pas de connexion protégeant l'accès au site ou aux données du navigateur. Les données ne sont pas chiffrées par l'application : toute personne ayant accès au profil du navigateur peut les lire. N'utilise pas un appareil partagé pour des données sensibles.
-- Les boutons d'effacement suppriment respectivement chaque itinéraire ou la préparation dans ce navigateur, pas les copies d'autres navigateurs ni l'ancienne base MongoDB. Il n'y a pas de sauvegarde automatique ; le navigateur peut effacer ses données.
-- L'import d'images et de PDF est traité localement, limité à 10 Mo et reste expérimental. Ne charge que des fichiers de confiance ; le rendu dépend des capacités du navigateur et de WebGL.
+- Sans le serveur local (`npm start`, `npm run preview`), l'application ne comporte aucune connexion protégeant l'accès au site ou aux données du navigateur. Avec le serveur local, la connexion protège l'accès aux données du serveur, mais pas celles déjà enregistrées dans le navigateur d'un appareil tant que la personne n'est pas déconnectée. Les données ne sont pas chiffrées par l'application : toute personne ayant accès au profil du navigateur peut les lire. N'utilise pas un appareil partagé pour des données sensibles.
+- Les boutons d'effacement suppriment l'itinéraire concerné ou un salon personnel (avec son plan et ses repères) dans ce navigateur, pas les copies d'autres navigateurs ni l'ancienne base MongoDB. Il n'y a pas de sauvegarde automatique ; le navigateur peut effacer ses données.
+- Les plans personnels et les imports d'images et de PDF sont traités localement, limités à 10 Mo, et l'aperçu 3D reste expérimental. Ne charge que des fichiers de confiance ; le rendu dépend des capacités du navigateur et de WebGL.
 - Les photos des plans et l'extrait du programme ne sont pas distribués. Le plan 2025 et le programme sont accessibles par leurs liens officiels ; le plan 3D 2026 est schématique, partiel et non affilié au Salon.
 
 Les scripts et bibliothèques nécessaires sont servis depuis l'application, sans CDN à l'exécution. Une politique de sécurité du contenu limite les sources chargées ; ces mesures ne remplacent ni les mises à jour des dépendances ni un audit de sécurité. Pour limiter l'accès à un site hébergé, il faut une protection côté hébergeur : IndexedDB ne protège pas l'URL. En production, configure également HTTPS, `X-Content-Type-Options: nosniff`, une protection contre l'intégration dans des frames (CSP `frame-ancestors`) et des en-têtes de cache adaptés.

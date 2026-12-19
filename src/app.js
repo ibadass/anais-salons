@@ -1,10 +1,15 @@
 import './plan-donnees.js';
 import './offline.js';
-import { createLyonItinerary } from './lyon-itinerary.js';
-import { createItineraryStorage, openDraftDatabase, montreuilKey, validMontreuil } from './itinerary-storage.js';
-import { exportBackup, restoreBackup } from './backup.js';
-import { initPalaisMap } from './palais-map.js';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { createItineraryPanel } from './itinerary-panel.js';
+import { createItineraryStorage, montreuilKey, lyonKey, montreuilSalonId, lyonSalonId, validMontreuil, validLyon } from './itinerary-storage.js';
+import { createFavoritesStorage } from './carnet.js';
+import { initPersonalSalons } from './personal-salons.js';
+import { clearLocalData, currentSummary, exportBackup, inspectBackup, isEmptyData, markBackupDownloaded, readCurrentData, restoreBackup, summarize } from './backup.js';
+import { onDataChange, onReminderChange, reminderDue, snoozeReminder } from './backup-reminder.js';
+import { initAuth, serverMode } from './auth.js';
+import { createCloudSync } from './cloud-sync.js';
+import { initPalaisMap, palaisRef, palaisRoomByName, palaisRoomByRef, palaisRoomPrefix } from './palais-map.js';
+import { isPdf, renderPlanPage } from './plan-render.js';
 
   const colors = {exposants0:'#54894a',exposants1:'#529b8b',programme:'#c84b3c',exposition:'#454363',services:'#e39a2e',edition:'#575e52'};
   const labelPositions = {'0:K14':[625,302], '0:M8':[373,122], '1:A':[510,177]};
@@ -26,238 +31,45 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
   });
   let floor = 0, selected = null, lastFocus = null, lastListStand = null, mapApi = null, selectedStand = null, selectedDay = '2026-11-28';
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-  const itineraryDay = $('itinerary-day');
-  const lyonItinerary=createLyonItinerary();
-  let itinerary = [];
-  let itineraryReady = false, itineraryRefreshVersion = 0;
-  const itineraryStorage=createItineraryStorage(montreuilKey,validMontreuil,true);
-  for (let day=25;day<=30;day++) {
-    const option=document.createElement('option');
-    option.value=`2026-11-${day}`; option.textContent=`${day} novembre 2026`;
-    itineraryDay.append(option);
-  }
-  itineraryDay.value = '2026-11-28';
-  async function refreshItinerary() {
-    const version=++itineraryRefreshVersion;
-    try {
-      const saved=await itineraryStorage.read();
-      if (version!==itineraryRefreshVersion) return false;
-      itinerary=saved;
-      itineraryReady=true;
-      renderItinerary();
-      if ($('itinerary-status').textContent.startsWith('Chargement') || $('itinerary-status').textContent.startsWith('Impossible de lire') || $('itinerary-status').textContent.startsWith('L’itinéraire n’est pas encore disponible')) $('itinerary-status').textContent='';
-      return true;
-    } catch (error) {
-      if (version!==itineraryRefreshVersion) return false;
-      itineraryReady=false;
-      console.error('Lecture de l’itinéraire impossible :',error);
-      $('itinerary-status').textContent='Impossible de lire l’itinéraire enregistré. Vérifie le stockage du navigateur.';
-      return false;
-    }
-  }
-  async function saveItinerary(change) {
-    if (!itineraryReady) {
-      $('itinerary-status').textContent='L’itinéraire n’est pas encore disponible. Vérifie le stockage du navigateur.';
-      return null;
-    }
-    try {
-      const result=await itineraryStorage.update(change);
-      if (await refreshItinerary()) $('itinerary-status').textContent=result===false ? 'Cette étape figure déjà dans cette journée.' : 'Itinéraire enregistré dans ce navigateur.';
-      return result===false ? false : true;
-    } catch (error) {
-      console.error('Enregistrement de l’itinéraire impossible :',error);
-      $('itinerary-status').textContent='Enregistrement impossible : vérifie le stockage du navigateur.';
-      return null;
-    }
-  }
-  function renderItinerary() {
-    const target=$('itinerary-list'), items=itinerary.filter(item => item.date===itineraryDay.value);
-    target.replaceChildren();
-    const times=items.filter(item => item.time).map(item => item.time);
-    $('itinerary-warning').hidden = times.every((time,index) => index===0 || times[index-1]<time);
-    if (!items.length) {
-      const empty=document.createElement('li'); empty.textContent='Aucune étape pour ce jour. Ajoute un espace depuis sa fiche.'; target.append(empty); return;
-    }
-    items.forEach((item,index) => {
-      const row=document.createElement('li'), title=document.createElement('strong'), sub=document.createElement('small'), actions=document.createElement('div');
-      title.textContent=`${index+1}. ${item.name}`;
-      sub.textContent=`${item.time ? item.time.replace('H',' h ')+' · ' : ''}Repère ${item.standId} · Niveau ${item.floor}`;
-      actions.className='itinerary-actions';
-      function action(label,handler,disabled=false) {
-        const button=document.createElement('button'); button.type='button'; button.textContent=label; button.disabled=disabled;
-        button.setAttribute('aria-label',`${label} : ${item.name}`);
-        button.addEventListener('click',handler); actions.append(button);
-      }
-      action('↑',() => moveItinerary(item,-1),index===0);
-      action('↓',() => moveItinerary(item,1),index===items.length-1);
-      action('Voir',() => {
-        const stand=stands.find(s => s.floor===item.floor && s.id===item.standId);
-        if (!stand) { $('itinerary-status').textContent='Cet espace n’existe plus sur le plan.'; return; }
-        setFloor(stand.floor); openStand(stand);
-      });
-      action('Retirer',() => saveItinerary(current => ({value:current.filter(entry => entry.key!==item.key)})));
-      row.append(title,sub,actions); target.append(row);
+  const montreuilPanel = createItineraryPanel({
+    container: $('itinerary-2026'), storage: createItineraryStorage(montreuilKey, validMontreuil, true),
+    favoritesStorage: createFavoritesStorage(montreuilSalonId), idField: 'key', titleId: 'itinerary-title',
+    salonName: 'SLPJ - Montreuil 2026', legacyCleanup: true, printTarget: $('print-sheet'), initialDay: '2026-11-28',
+    intro: 'Pour Montreuil 2026, ajoute des espaces depuis leur fiche et organise chaque journée. Cette liste ne calcule pas de trajet dans les allées.',
+    days: () => Array.from({ length: 6 }, (_, index) => ({ value: `2026-11-${25 + index}`, label: `${25 + index} novembre 2026` })),
+    refOf: step => step.standId ? `${step.floor}:${step.standId}` : null,
+    reference: step => step.standId ? `Repère ${step.standId} · Niveau ${step.floor}` : null,
+    canLocate: ref => stands.some(stand => `${stand.floor}:${stand.id}` === ref),
+    showRef: ref => {
+      const stand = stands.find(item => `${item.floor}:${item.id}` === ref);
+      if (stand) { setFloor(stand.floor); openStand(stand); }
+    },
+    stepFromRef: (ref, date) => {
+      const [floorText, ...id] = ref.split(':'), standId = id.join(':'), floorNumber = Number(floorText);
+      return { stepId: JSON.stringify([date, floorNumber, standId, null, null]), floor: floorNumber, standId };
+    },
+    onMarksChange: () => { if (stands.length) renderList(); }
+  });
+  const standRef = stand => `${stand.floor}:${stand.id}`;
+  async function addToItinerary(stand) {
+    const date = selectedDay;
+    montreuilPanel.setDay(date);
+    const result = await montreuilPanel.add({
+      date, name: stand.name, stepId: JSON.stringify([date, stand.floor, stand.id, null, null]), floor: stand.floor, standId: stand.id
     });
+    const feedback = result === 'error' ? 'Impossible d’ajouter cette étape.' : result === 'saved' ? 'Étape ajoutée.' : 'Cette étape figure déjà dans cette journée.';
+    $('sheet-feedback').textContent = `${feedback} Consulte « Mon itinéraire » sous le plan.`;
   }
-  function moveItinerary(item,direction) {
-    return saveItinerary(current => {
-      const dayItems=current.filter(entry => entry.date===item.date), index=dayItems.findIndex(entry => entry.key===item.key);
-      const other=index<0 ? null : dayItems[index+direction];
-      if (other) {
-        const a=current.findIndex(entry => entry.key===item.key), b=current.indexOf(other);
-        [current[a],current[b]]=[current[b],current[a]];
-      }
-      return {value:current};
-    });
-  }
-  async function addToItinerary(stand,event) {
-    const date=selectedDay, key=JSON.stringify([date,stand.floor,stand.id,event?.time ?? null,event?.title ?? null]);
-    const saved=await saveItinerary(current => current.some(item => item.key===key)
-      ? {value:current,result:false}
-      : {value:[...current,{key,date,floor:stand.floor,standId:stand.id,name:event?.title ?? stand.name,time:event?.time ?? null}]});
-    const feedback=saved===null ? 'Impossible d’ajouter cette étape.' : saved ? 'Étape ajoutée.' : 'Cette étape figure déjà dans cette journée.';
-    itineraryDay.value=date; renderItinerary();
-    $('sheet-feedback').textContent=feedback+' '+itinerary.filter(item => item.date===date).length+' étape(s) dans ta journée du '+date.slice(-2)+' novembre. Consulte « Mon itinéraire » sous le plan.';
-  }
-  itineraryDay.addEventListener('change',renderItinerary);
-  $('add-stand').addEventListener('click',() => addToItinerary(selectedStand,null));
-  $('clear-itinerary').addEventListener('click',async () => {
-    if (!confirm('Effacer ton itinéraire de ce navigateur ?')) return;
-    if (await saveItinerary(() => ({value:[]}))) {
-      try {
-        itineraryStorage.removeLegacyCopy();
-        $('itinerary-status').textContent='Itinéraire effacé de ce navigateur.';
-      } catch (error) {
-        console.error('Suppression de l’ancienne copie impossible :',error);
-        $('itinerary-status').textContent='Itinéraire effacé, mais son ancienne copie n’a pas pu être supprimée du navigateur.';
-      }
-    }
+  $('add-stand').addEventListener('click', () => addToItinerary(selectedStand));
+  $('add-favorite').addEventListener('click', async () => {
+    const { result, favorite } = await montreuilPanel.toggleFavorite({ ref: standRef(selectedStand), name: selectedStand.name });
+    $('sheet-feedback').textContent = result === 'error' ? 'Impossible de modifier les favoris.' : favorite ? 'Ajouté aux favoris.' : 'Retiré des favoris.';
+    updateFavoriteButton();
   });
-  $('itinerary-status').textContent='Chargement de l’itinéraire…';
-  itineraryStorage.subscribe(refreshItinerary);
-  window.addEventListener('focus',refreshItinerary);
-  refreshItinerary();
-  renderItinerary();
-  let draftPhoto=null, previewURL=null;
-  const isPdf=photo => photo?.type==='application/pdf' || (!photo?.type && /\.pdf$/i.test(photo?.name || ''));
-  function showPreview(photo) {
-    if (previewURL) URL.revokeObjectURL(previewURL);
-    previewURL=photo ? URL.createObjectURL(photo) : null;
-    const pdf=isPdf(photo);
-    $('salon-preview').hidden=!previewURL || pdf;
-    $('salon-pdf-preview').hidden=!previewURL || !pdf;
-    if (previewURL && !pdf) $('salon-preview').src=previewURL;
-    else $('salon-preview').removeAttribute('src');
+  function updateFavoriteButton() {
+    $('add-favorite').textContent = selectedStand && montreuilPanel.isFavorite(standRef(selectedStand)) ? '★ Retirer des favoris' : '☆ Ajouter aux favoris';
   }
-  async function draftTransaction(mode,value) {
-    const db=await openDraftDatabase();
-    try {
-      return await new Promise((resolve,reject) => {
-        const tx=db.transaction('drafts',mode==='readonly' ? 'readonly' : 'readwrite'), store=tx.objectStore('drafts');
-        const draftRequest=store.get('preparation'), metaRequest=store.get('preparation-sync');
-        let result, failure, remaining=2;
-        const process=() => {
-          if (--remaining) return;
-          try {
-            const draft=draftRequest.result ?? null;
-            const meta=metaRequest.result ?? {revision:draft ? 'legacy' : null,serverVersion:null,dirty:!!draft};
-            if (mode==='readonly') result=draft;
-            else if (mode==='readwrite' || mode==='delete') {
-              if (mode==='delete') store.delete('preparation');
-              else store.put(value,'preparation');
-              store.put({revision:crypto.randomUUID(),serverVersion:meta.serverVersion,dirty:true},'preparation-sync');
-            }
-          } catch (error) {
-            failure=error;
-            tx.abort();
-          }
-        };
-        draftRequest.onsuccess=process;
-        metaRequest.onsuccess=process;
-        tx.oncomplete=() => resolve(result);
-        tx.onerror=() => reject(tx.error);
-        tx.onabort=() => reject(failure || tx.error || new Error('Transaction annulée.'));
-      });
-    } finally { db.close(); }
-  }
-  function displayDraft(draft) {
-    $('salon-form').reset();
-    $('salon-date-hint').hidden=true;
-    if (draft) {
-      $('salon-place').value=draft.place; $('salon-url').value=draft.url;
-      if (draft.startDate) $('salon-start-date').value=draft.startDate;
-      else if (draft.year) {
-        $('salon-date-hint').textContent=`Année précédemment enregistrée : ${draft.year}. Indique la date de début complète.`;
-        $('salon-date-hint').hidden=false;
-      }
-    }
-    draftPhoto=draft?.photo ?? null;
-    showPreview(draftPhoto);
-    resetImportSource();
-  }
-  $('salon-photo').addEventListener('change',() => {
-    const photo=$('salon-photo').files[0];
-    if (!photo) { showPreview(draftPhoto); return; }
-    if ((!photo.type.startsWith('image/') && !isPdf(photo)) || photo.size>10*1024*1024) {
-      $('salon-status').textContent='Choisis une image ou un PDF de 10 Mo maximum.';
-      $('salon-photo').value=''; showPreview(draftPhoto); return;
-    }
-    $('salon-status').textContent='Plan prêt à être enregistré localement.';
-    showPreview(photo);
-  });
-  $('salon-form').addEventListener('submit',async event => {
-    event.preventDefault();
-    let url;
-    try { url=new URL($('salon-url').value); }
-    catch (error) {
-      $('salon-status').textContent='Indique une adresse valide pour le site officiel.'; return;
-    }
-    if (!['http:','https:'].includes(url.protocol)) {
-      $('salon-status').textContent='Le site officiel doit utiliser une adresse http ou https.'; return;
-    }
-    const fields=$('salon-fields');
-    const photo=$('salon-photo').files[0] || draftPhoto;
-    const startDate=$('salon-start-date').value;
-    const value={place:$('salon-place').value.trim(),startDate,year:Number(startDate.slice(0,4)),url:url.href,photo};
-    if (!value.place) { $('salon-status').textContent='Indique un lieu pour le salon.'; return; }
-    fields.disabled=true;
-    try {
-      await draftTransaction('readwrite',value);
-      draftPhoto=photo; $('salon-photo').value=''; showPreview(draftPhoto);
-      $('salon-date-hint').hidden=true;
-      $('salon-status').textContent='Préparation enregistrée sur cet appareil. L’aperçu 3D reste expérimental.';
-    } catch (error) {
-      console.error('Enregistrement de la préparation impossible :',error);
-      $('salon-status').textContent='Enregistrement impossible : vérifie les autorisations et l’espace de stockage du navigateur.';
-    } finally { fields.disabled=false; }
-  });
-  $('clear-draft').addEventListener('click',async () => {
-    if (!confirm('Effacer la préparation de ce navigateur ?')) return;
-    const fields=$('salon-fields');
-    fields.disabled=true;
-    try {
-      await draftTransaction('delete');
-      draftPhoto=null;
-      $('salon-form').reset();
-      showPreview(null);
-      resetImportSource();
-      $('salon-date-hint').hidden=true;
-      $('salon-status').textContent='Préparation effacée de ce navigateur.';
-    } catch (error) {
-      console.error('Suppression de la préparation impossible :',error);
-      $('salon-status').textContent='Impossible d’effacer la préparation enregistrée.';
-    } finally { fields.disabled=false; }
-  });
-  draftTransaction('readonly').then(draft => {
-    if (draft) {
-      displayDraft(draft);
-      $('salon-status').textContent='Préparation locale retrouvée. Le plan affiché reste celui de Montreuil.';
-    } else $('salon-status').textContent='';
-    $('salon-fields').disabled=false;
-  }).catch(error => {
-    console.error('Lecture de la préparation impossible :',error);
-    $('salon-status').textContent='Impossible de lire la préparation locale dans ce navigateur.';
-  });
+  const importFile = () => $('import-file').files[0] || personal?.currentPlan() || null;
 
   $('backup-export').addEventListener('click',async () => {
     const button=$('backup-export');
@@ -268,29 +80,31 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
       const link=document.createElement('a');
       link.href=url; link.download='anais-salons-sauvegarde.json'; link.click();
       setTimeout(() => URL.revokeObjectURL(url),60000);
+      markBackupDownloaded();
       $('backup-status').textContent='Sauvegarde préparée. Conserve ce fichier en lieu sûr.';
     } catch (error) {
       console.error('Sauvegarde impossible :',error);
       $('backup-status').textContent=`Sauvegarde impossible : ${error.message}`;
     } finally { button.disabled=false; }
   });
+  async function refreshViews() {
+    const refreshed=await Promise.all([montreuilPanel.refreshAll(),lyonPanel.refreshAll(),personal ? personal.reload() : true]);
+    return !refreshed.some(result => Array.isArray(result) ? result.some(item => !item) : !result);
+  }
   $('backup-restore').addEventListener('click',async () => {
     const input=$('backup-file'), file=input.files[0];
     if (!file) { $('backup-status').textContent='Choisis un fichier de sauvegarde.'; return; }
-    if (!confirm('Remplacer les deux itinéraires et la préparation de ce navigateur par cette sauvegarde ? Les modifications non enregistrées seront perdues. Ferme les autres onglets de l’application avant de continuer.')) return;
     const button=$('backup-restore');
     button.disabled=true;
     let restored=false;
     try {
-      const backup=await restoreBackup(file);
+      const incoming=summarize(await inspectBackup(file)), existing=await currentSummary();
+      const message=['Cette sauvegarde contient :',...incoming.map(line => `• ${line}`),'','Ce navigateur contient actuellement et sera remplacé :',...existing.map(line => `• ${line}`),'','Remplacer les données de ce navigateur ? Les modifications non enregistrées seront perdues. Ferme les autres onglets de l’application avant de continuer.'].join('\n');
+      if (!confirm(message)) { $('backup-status').textContent='Restauration annulée : rien n’a été modifié.'; return; }
+      await restoreBackup(file);
       restored=true;
-      displayDraft(backup.preparation);
-      $('salon-fields').disabled=false;
-      $('salon-status').textContent=backup.preparation ? 'Préparation restaurée dans ce navigateur.' : 'Aucune préparation dans la sauvegarde.';
-      const refreshed=await Promise.all([refreshItinerary(),lyonItinerary.refresh()]);
-      if (refreshed.some(result => !result)) throw new Error('Recharge la page pour afficher les données.');
-      $('itinerary-status').textContent='Itinéraire restauré dans ce navigateur.';
-      $('lyon-status').textContent='Itinéraire restauré dans ce navigateur.';
+      cloud?.markChanged();
+      if (!await refreshViews()) throw new Error('Recharge la page pour afficher les données.');
       input.value='';
       $('backup-status').textContent='Sauvegarde restaurée dans ce navigateur.';
     } catch (error) {
@@ -300,10 +114,20 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
         : `Restauration impossible : ${error.message}`;
     } finally { button.disabled=false; }
   });
+  const reminder=$('backup-reminder');
+  function updateReminder() { reminder.hidden=!reminderDue(); }
+  $('backup-reminder-later').addEventListener('click',() => { snoozeReminder(); });
+  onReminderChange(updateReminder);
+  window.addEventListener('storage',updateReminder);
+  updateReminder();
 
   function visibleStands() {
     const query = normalize(search.value);
     return stands.filter(s => s.floor === floor && normalize(`${s.name} ${s.id}`).includes(query));
+  }
+  function standMarks(stand) {
+    const marks = montreuilPanel.marks(), ref = standRef(stand);
+    return { favorite: marks.favorites.has(ref), planned: marks.planned.has(ref) };
   }
   function renderList() {
     const filtered = visibleStands();
@@ -314,12 +138,14 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
     }
     for (const stand of filtered) {
       const button = document.createElement('button');
-      button.type = 'button'; button.className = `stand-item${selected === stand.id ? ' selected' : ''}`;
+      const {favorite,planned} = standMarks(stand);
+      button.type = 'button'; button.className = `stand-item${selected === stand.id ? ' selected' : ''}${favorite ? ' is-favorite' : ''}${planned ? ' is-planned' : ''}`;
       button.dataset.standId=stand.id;
+      button.setAttribute('aria-label',`${stand.name}, repère ${stand.id}, niveau ${stand.floor}${favorite ? ', favori' : ''}${planned ? ', dans ta journée' : ''}`);
       const icon = document.createElement('span'); icon.className = 'stand-icon'; icon.style.backgroundColor = stand.color; icon.textContent = stand.id;
       const info = document.createElement('span'); info.className = 'stand-info';
-      const name = document.createElement('strong'); name.textContent = stand.name;
-      const sub = document.createElement('small'); sub.textContent = `Repère ${stand.id} · Niveau ${stand.floor}`;
+      const name = document.createElement('strong'); name.textContent = `${favorite ? '★ ' : ''}${stand.name}`;
+      const sub = document.createElement('small'); sub.textContent = `Repère ${stand.id} · Niveau ${stand.floor}${planned ? ' · Dans ta journée' : ''}`;
       const arrow = document.createElement('span'); arrow.className = 'arrow'; arrow.setAttribute('aria-hidden','true'); arrow.textContent = '›';
       info.append(name,sub); button.append(icon,info,arrow); button.addEventListener('click',() => openStand(stand)); list.append(button);
     }
@@ -333,8 +159,9 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
     $('sheet-title').textContent = stand.name;
     $('sheet-sub').textContent = `Repère ${stand.id} · Niveau ${stand.floor}`;
     $('sheet-hours').textContent = 'Non renseignés sur le plan fourni.';
-    selectedDay = itineraryDay.value;
+    selectedDay = montreuilPanel.getDay() ?? selectedDay;
     $('sheet-feedback').textContent = '';
+    updateFavoriteButton();
     overlay.hidden = false;
     renderList();
     $('close').focus();
@@ -553,7 +380,8 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
           for(const stand of stands) {
             stand.mesh.visible=stand.floor === floor;
             const isMatch=normalize(search.value) && ids.has(stand.id);
-            stand.mesh.material.emissive.set(stand.id === selectedId ? '#405040' : isMatch ? '#2b351a' : '#000000');
+            const marks=standMarks(stand);
+            stand.mesh.material.emissive.set(stand.id === selectedId ? '#405040' : marks.planned ? '#1d4f6e' : marks.favorite ? '#6b5412' : isMatch ? '#2b351a' : '#000000');
           }
         },
         reset,
@@ -661,32 +489,7 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
     return {group,components};
   }
   async function importPageCanvas(file,pageNumber) {
-    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-    if(isPdf(file)) {
-      const pdfjs=await import('pdfjs-dist/build/pdf.mjs');
-      pdfjs.GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
-      const task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())});
-      try {
-        const pdf=await task.promise;
-        if(pageNumber>pdf.numPages) throw new Error(`Ce PDF contient ${pdf.numPages} page(s). Choisis une page existante.`);
-        const page=await pdf.getPage(pageNumber),original=page.getViewport({scale:1});
-        const viewport=page.getViewport({scale:Math.min(3,1600/Math.max(original.width,original.height))});
-        canvas.width=Math.max(1,Math.ceil(viewport.width)); canvas.height=Math.max(1,Math.ceil(viewport.height));
-        await page.render({canvasContext:ctx,viewport}).promise;
-        page.cleanup();
-      } finally { await task.destroy(); }
-    } else {
-      const url=URL.createObjectURL(file);
-      try {
-        const image=new Image(); image.src=url; await image.decode();
-        if(image.naturalWidth*image.naturalHeight>40000000) throw new Error('Image trop grande : utilise une image de 40 mégapixels maximum.');
-        const scale=Math.min(1,1600/Math.max(image.naturalWidth,image.naturalHeight));
-        canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
-        canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
-        ctx.drawImage(image,0,0,canvas.width,canvas.height);
-      } finally { URL.revokeObjectURL(url); }
-    }
-    return canvas;
+    return (await renderPlanPage(file,pageNumber)).canvas;
   }
   let importCleanup=null,importGeneration=0,importSource=null,dragStart=null;
   function clearImport() {
@@ -698,7 +501,14 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
   function resetImportSource() {
     clearImport(); importSource=null; $('import-crop').hidden=true;
   }
-  $('salon-photo').addEventListener('change',resetImportSource);
+  $('import-file').addEventListener('change',() => {
+    const file=$('import-file').files[0];
+    if (file && ((!file.type.startsWith('image/') && !isPdf(file)) || file.size>10*1024*1024)) {
+      $('import-file').value=''; resetImportSource();
+      $('import-status').textContent='Choisis une image ou un PDF de 10 Mo maximum.'; return;
+    }
+    resetImportSource();
+  });
   $('import-page').addEventListener('input',resetImportSource);
   const cropIds=['crop-x','crop-y','crop-w','crop-h'];
   function cropValues() { return cropIds.map(id => Number($(id).value)); }
@@ -756,7 +566,7 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
   cropCanvas.addEventListener('pointercancel',finishCrop);
   $('import-load').addEventListener('click',async () => {
     resetImportSource();
-    const generation=importGeneration,file=$('salon-photo').files[0] || draftPhoto;
+    const generation=importGeneration,file=importFile();
     const pageNumber=Number($('import-page').value);
     if(!file) { $('import-status').textContent='Choisis d’abord une image ou un PDF.'; return; }
     if(isPdf(file) && (!Number.isInteger(pageNumber) || pageNumber<1)) {
@@ -776,7 +586,7 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
   });
   $('import-generate').addEventListener('click',async () => {
     clearImport();
-    const generation=importGeneration,file=$('salon-photo').files[0] || draftPhoto;
+    const generation=importGeneration,file=importFile();
     const pageNumber=Number($('import-page').value);
     if(!file) { $('import-status').textContent='Choisis d’abord une image ou un PDF.'; return; }
     if(isPdf(file) && (!Number.isInteger(pageNumber) || pageNumber<1)) {
@@ -841,23 +651,45 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
       $('import-status').textContent=error.message || 'Impossible de créer l’aperçu. Vérifie le fichier, le réseau et WebGL.';
     } finally { button.disabled=false; $('import-load').disabled=false; }
   });
-  let palaisMapStarted=false, montreuilMapStarted=false;
-  function showEdition(edition) {
-    const choices={2026:['salon-plan','SLPJ - Montreuil 2026'],2025:['salon-2025','SLPJ - Montreuil 2025'],lyon:['salon-lyon-2027','Quais du Polar - Lyon 2027']};
+  let palaisMapStarted=false, montreuilMapStarted=false, palaisApi=null, personal=null;
+  const palaisFloorLabel=room => room.floor===0 ? 'Rez-de-chaussée' : '1er étage';
+  const lyonRefOf=step => step.ref ?? (palaisRoomByName(step.name) ? palaisRef(palaisRoomByName(step.name)) : null);
+  const lyonPanel=createItineraryPanel({
+    container:$('itinerary-lyon-2027'), storage:createItineraryStorage(lyonKey,validLyon), favoritesStorage:createFavoritesStorage(lyonSalonId),
+    idField:'id', titleId:'lyon-itinerary-title', salonName:'Quais du Polar 2027', legacyCleanup:true, printTarget:$('print-sheet'),
+    intro:'Ajoute les lieux annoncés ou tes propres étapes. Ce sont des repères à vérifier pour le jour choisi : leur ordre est libre et aucun trajet, horaire officiel ou temps de déplacement n’est calculé.',
+    days:() => [['2027-04-02','2 avril 2027'],['2027-04-03','3 avril 2027'],['2027-04-04','4 avril 2027']].map(([value,label]) => ({value,label})),
+    quickAdds:['Palais de la Bourse','Hôtel de Ville','Chapelle de la Trinité'].map(name => ({label:name,name})),
+    refOf:lyonRefOf,
+    reference:step => { const room=palaisRoomByRef(lyonRefOf(step)); return room ? `${palaisFloorLabel(room)} du Palais · maquette indicative` : null; },
+    canLocate:ref => !!palaisRoomByRef(ref),
+    showRef:ref => { showEdition('lyon'); palaisApi?.showRoom(palaisRoomByRef(ref).id); },
+    stepFromRef:ref => { const room=palaisRoomByRef(ref); return room ? {name:`${palaisRoomPrefix}${room.name}`} : {}; },
+    onMarksChange:() => palaisApi?.refreshMarks()
+  });
+  function showEdition(edition,personalName=null) {
+    const choices={2026:['salon-plan','SLPJ - Montreuil 2026'],2025:['salon-2025','SLPJ - Montreuil 2025'],lyon:['salon-lyon-2027','Quais du Polar - Lyon 2027'],personal:['salon-personal',personalName]};
     const [active,label]=choices[edition];
     for (const [id] of Object.values(choices)) {
       $(id).hidden=id!==active;
       const link=salonMenu.querySelector(`a[href="#${id}"]`);
+      if (!link) continue;
       if (id===active) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
     $('itinerary-2026').hidden=edition!==2026;
     $('itinerary-lyon-2027').hidden=edition!=='lyon';
+    $('itinerary-personal').hidden=edition!=='personal';
     $('notice-2026').hidden=edition!==2026;
+    personal?.setActive(edition==='personal');
     salonMenu.querySelector('.salon-menu-label').textContent=`Salons · ${label}`;
     if (edition==='lyon' && !palaisMapStarted) {
       palaisMapStarted=true;
-      initPalaisMap(lyonItinerary.add);
+      initPalaisMap((name,options) => lyonPanel.add({name,...options}),{
+        toggleFavorite:room => lyonPanel.toggleFavorite({ref:palaisRef(room),name:`${palaisRoomPrefix}${room.name}`}),
+        marks:() => lyonPanel.marks(),
+        onReady:api => { palaisApi=api; }
+      });
     }
     if (edition===2026 && !montreuilMapStarted) {
       montreuilMapStarted=true;
@@ -869,9 +701,74 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
   salonMenu.querySelector('a[href="#salon-lyon-2027"]').addEventListener('click',() => showEdition('lyon'));
   salonMenu.querySelector('a[href="#itinerary-title"]').addEventListener('click',() => showEdition(2026));
   salonMenu.querySelector('a[href="#lyon-itinerary-title"]').addEventListener('click',() => showEdition('lyon'));
+  const personalHashId=() => location.hash.startsWith('#personal-') && location.hash!=='#personal-itinerary-title' ? location.hash.slice('#personal-'.length) : null;
   window.addEventListener('hashchange',() => {
     if(location.hash==='#salon-2025') showEdition(2025);
     if(['#salon-lyon-2027','#lyon-itinerary-title'].includes(location.hash)) showEdition('lyon');
     if(location.hash==='#salon-plan' || location.hash==='#itinerary-title') showEdition(2026);
+    const id=personalHashId();
+    if(id && personal?.has(id)) personal.open(id);
   });
   showEdition(location.hash==='#salon-2025' ? 2025 : ['#salon-plan','#itinerary-title'].includes(location.hash) ? 2026 : 'lyon');
+  initPersonalSalons({
+    menu:salonMenu,
+    onOpen:salon => showEdition('personal',salon.name),
+    onClose:() => { showEdition('lyon'); $('new-salon-title').scrollIntoView?.({block:'start'}); }
+  }).then(api => {
+    personal=api;
+    personalReady=true;
+    startCloud();
+    const id=personalHashId();
+    if(id && api.has(id)) api.open(id);
+  }).catch(error => {
+    console.error('Initialisation des salons personnels impossible :',error);
+    $('salon-status').textContent='Impossible de lire les salons personnels dans ce navigateur.';
+  });
+
+  // Comptes et synchronisation : uniquement avec le serveur local (http://127.0.0.1:4177).
+  let cloud=null, authenticated=false, personalReady=false;
+  function startCloud() { if (cloud && authenticated && personalReady) cloud.start(); }
+  if (serverMode()) {
+    $('storage-notice').textContent='Tes données sont enregistrées sur cet appareil puis synchronisées avec le serveur local, partagé par les deux comptes autorisés. Elles ne sont pas chiffrées par l’application. Se déconnecter efface les données de cet appareil.';
+    $('salons-intro').textContent='Prépare autant de salons que tu veux : chacun a son itinéraire, ses favoris et, si tu le souhaites, un plan à annoter. Les salons sont partagés avec l’autre compte.';
+    $('plan-privacy').textContent='Le plan est enregistré dans ce navigateur et synchronisé avec le serveur local, donc visible des deux comptes. Tu es responsable de vérifier son édition et tes droits d’utilisation.';
+    cloud=createCloudSync({
+      data:{
+        exportText:exportBackup,
+        restoreText:text => restoreBackup(new Blob([text]),{fromSync:true}),
+        readData:readCurrentData,
+        isEmpty:isEmptyData
+      },
+      chooseWinner:async ({localData,remoteText,remoteMeta,hadLocalChanges}) => {
+        const list=lines => lines.map(line => `• ${line}`).join('\n');
+        const remote=summarize(await inspectBackup(new Blob([remoteText])));
+        const details=`Cet appareil${hadLocalChanges ? ' (avec des modifications non synchronisées)' : ''} :\n${list(summarize(localData))}\n\nServeur${remoteMeta.updatedBy ? ` (dernière modification par ${remoteMeta.updatedBy})` : ''} :\n${list(remote)}`;
+        if (confirm(`Les données de cet appareil et celles du serveur diffèrent.\n\n${details}\n\nGarder les données de CET APPAREIL ? Elles remplaceront celles du serveur, pour tout le monde.`)) return 'local';
+        if (confirm('Utiliser les données du SERVEUR ? Elles remplaceront celles de cet appareil, qui seront perdues.\n\nAnnuler pour décider plus tard : rien ne sera modifié.')) return 'remote';
+        return null;
+      },
+      onApplied:refreshViews,
+      onStatus:({message}) => { $('sync-status').textContent=message; },
+      onAuthRequired:() => window.dispatchEvent(new Event('anais-auth-required'))
+    });
+    onDataChange(() => cloud.markChanged());
+    $('sync-retry').addEventListener('click',() => cloud.retry());
+    const auth=initAuth({onAuthenticated:() => { authenticated=true; startCloud(); }});
+    $('auth-logout').addEventListener('click',async () => {
+      const button=$('auth-logout');
+      button.disabled=true;
+      try {
+        await cloud.sync();
+        if (cloud.isDirty() && !confirm('Certaines modifications de cet appareil ne sont pas encore synchronisées. Se déconnecter les effacera définitivement. Continuer ?')) return;
+        cloud.stop();
+        authenticated=false;
+        await clearLocalData();
+        cloud.reset();
+        try { await auth.logout(); } catch (error) { console.error('Déconnexion du serveur impossible :',error); auth.forget(); }
+        location.reload();
+      } catch (error) {
+        console.error('Déconnexion impossible :',error);
+        $('sync-status').textContent=`Déconnexion impossible : ${error.message}`;
+      } finally { button.disabled=false; }
+    });
+  }

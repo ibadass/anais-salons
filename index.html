@@ -64,14 +64,24 @@
           <a href="#salon-lyon-2027">Quais du Polar - Lyon 2027</a>
           <a class="mobile-menu-item" href="#lyon-itinerary-title" aria-label="Mon itinéraire pour Quais du Polar - Lyon 2027">Mon itinéraire</a>
         </div>
+        <div id="personal-links"></div>
         <a href="#new-salon-title">＋ Ajouter un salon</a>
       </div>
     </details>
   </nav>
+  <p class="auth-bar" id="auth-bar" hidden>
+    Connecté·e : <strong id="auth-name"></strong> · <span id="sync-status" role="status">Synchronisation…</span>
+    <button type="button" id="sync-retry">Synchroniser maintenant</button>
+    <button type="button" id="auth-logout">Se déconnecter</button>
+  </p>
+  <p class="notice backup-reminder" id="backup-reminder" role="status" hidden>
+    Tu as modifié tes données depuis ta dernière sauvegarde. <a href="#backup-title">Aller à la sauvegarde</a>
+    <button type="button" id="backup-reminder-later">Plus tard</button>
+  </p>
   <main id="salon-plan" hidden>
     <aside class="sidebar">
       <h1 aria-label="Le Salon, à portée de pied et de stylo.">Le Salon,<br>à portée de <svg class="title-icon footsteps" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><g transform="translate(2 8) rotate(-17 7 12)"><path d="M4 7.5C3 9.5 4 11.6 5.3 13.2c1 1.3 1.4 2.5 1.3 4.1-.1 2 1 3.1 2.4 3.1s2.3-1.3 2-3.1c-.3-1.6-.1-2.7.7-4.2 1-1.9 1.7-4 .4-5.7C10.7 5.5 5.2 5.5 4 7.5Z"/><circle cx="4.3" cy="5.1" r="1"/><circle cx="6.3" cy="3.9" r="1.05"/><circle cx="8.5" cy="3.4" r="1.1"/><circle cx="10.8" cy="3.7" r="1.2"/><ellipse cx="13" cy="4.7" rx="1.45" ry="1.7"/></g><g transform="translate(18 0) rotate(17 7 12)"><path d="M4 7.5C3 9.5 4 11.6 5.3 13.2c1 1.3 1.4 2.5 1.3 4.1-.1 2 1 3.1 2.4 3.1s2.3-1.3 2-3.1c-.3-1.6-.1-2.7.7-4.2 1-1.9 1.7-4 .4-5.7C10.7 5.5 5.2 5.5 4 7.5Z"/><ellipse cx="3.5" cy="4.7" rx="1.45" ry="1.7"/><circle cx="5.7" cy="3.7" r="1.2"/><circle cx="8" cy="3.4" r="1.1"/><circle cx="10.2" cy="3.9" r="1.05"/><circle cx="12.2" cy="5.1" r="1"/></g></svg> &amp; <svg class="title-icon autograph" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 21l2.2-5L27.5 4.7a2.2 2.2 0 0 1 3.1 3.1L19.3 19.1 14 21Z"/><path d="m24.7 7.5 3.1 3.1M16.2 16l3.1 3.1"/><path d="M3 28.5c2.4-5.7 6.2-8.8 7.7-6.8 1.4 1.9-2.5 6.8-1 7.7 1.5.9 3.5-2.4 4.8-3.2-.5 2.5.3 3.2 2 1.5 1.1-1.1 2.2-1.7 2.8-1.2.7.5-.3 2.1.7 2.4 1.6.5 3.7-.7 5.6-1.1"/><path d="M6 32c6.8-1.5 15.6-1.7 24.7-2"/></svg>.</h1>
-      <p class="intro">Exemple : Salon de Montreuil 2026. Touchez un espace ou un escalier sur le plan. Les volumes restent schématiques.</p>
+      <p class="intro">Exemple : Salon de Montreuil 2026. Touchez un espace ou un escalier sur le plan. Les volumes restent schématiques. ★ marque tes favoris et 📍 les espaces de la journée affichée dans ton itinéraire.</p>
       <div class="controls">
         <nav class="quick-links" aria-label="Accès rapide"><a href="#itinerary-title">Mon itinéraire ↓</a></nav>
         <label class="search-label" for="search">Trouver un espace</label>
@@ -126,7 +136,9 @@
         <strong id="palais-detail-title">Choisis une salle</strong>
         <p id="palais-detail-text">Sélectionne un volume ou une salle dans la liste.</p>
         <button type="button" id="palais-add" disabled>Ajouter cette salle à mon itinéraire</button>
+        <button type="button" id="palais-favorite" disabled>☆ Ajouter aux favoris</button>
       </div>
+      <p class="form-hint">Repères : ★ favori · 📍 dans la journée affichée de ton itinéraire.</p>
       <p>Sources officielles consultées le 10 décembre 2026 :
         <a href="https://quaisdupolar.com/prochaine-edition/" target="_blank" rel="noopener noreferrer">prochaine édition ↗</a> ·
         <a href="https://quaisdupolar.com/liste-les-auteurs-et-autrices-2027/" target="_blank" rel="noopener noreferrer">liste des auteurs ↗</a> ·
@@ -140,56 +152,51 @@
       <div class="map-bottom"><div class="gesture"><strong>Manipuler la maquette</strong><span class="gesture-desktop">Glisser : déplacer · clic droit + glisser : tourner<br>Molette : zoomer</span><span class="gesture-mobile">1 doigt : déplacer · 2 doigts : zoomer ou tourner</span></div><div class="map-actions"><button id="palais-zoom" type="button" aria-label="Zoomer sur le Palais">＋</button></div></div>
     </section>
   </main>
-  <div class="workspace-panels">
-    <section id="itinerary-2026" class="workspace-panel" aria-labelledby="itinerary-title" hidden>
-      <h2 id="itinerary-title">Mon itinéraire · SLPJ - Montreuil 2026</h2>
-      <p>Pour Montreuil 2026, ajoute des espaces depuis leur fiche et organise chaque journée. Cette liste ne calcule pas de trajet dans les allées.</p>
-      <label for="itinerary-day">Jour de visite</label>
-      <select id="itinerary-day" aria-label="Jour de visite"></select>
-      <p id="itinerary-status" class="state-message" role="status"></p>
-      <p class="itinerary-warning" id="itinerary-warning" hidden>Des événements ont la même heure ou ne sont pas dans l’ordre chronologique. Les durées et temps de trajet ne sont pas vérifiés.</p>
-      <ol class="itinerary-list" id="itinerary-list"></ol>
-      <button type="button" id="clear-itinerary">Effacer mon itinéraire</button>
-    </section>
-    <section id="itinerary-lyon-2027" class="workspace-panel" aria-labelledby="lyon-itinerary-title">
-      <h2 id="lyon-itinerary-title">Mon itinéraire · Quais du Polar 2027</h2>
-      <p>Ajoute les lieux annoncés ou tes propres étapes. Ce sont des repères à vérifier pour le jour choisi : leur ordre est libre et aucun trajet, horaire officiel ou temps de déplacement n’est calculé.</p>
-      <label for="lyon-day">Jour de visite</label>
-      <select id="lyon-day">
-        <option value="2027-04-02">2 avril 2027</option>
-        <option value="2027-04-03">3 avril 2027</option>
-        <option value="2027-04-04">4 avril 2027</option>
-      </select>
-      <p>Lieux annoncés :</p>
+  <main id="salon-personal" hidden>
+    <section class="edition-info">
+      <h1 id="personal-title"></h1>
+      <p id="personal-summary"></p>
+      <p id="personal-link"></p>
       <div class="itinerary-actions">
-        <button type="button" data-lyon-place="Palais de la Bourse">＋ Palais de la Bourse</button>
-        <button type="button" data-lyon-place="Hôtel de Ville">＋ Hôtel de Ville</button>
-        <button type="button" data-lyon-place="Chapelle de la Trinité">＋ Chapelle de la Trinité</button>
+        <button type="button" id="personal-edit">Modifier ce salon</button>
+        <button type="button" id="personal-delete">Supprimer ce salon</button>
       </div>
-      <form id="lyon-form">
-        <label for="lyon-name">Étape personnelle</label>
-        <input id="lyon-name" maxlength="200" required placeholder="Lieu, rencontre ou dédicace à vérifier">
-        <label for="lyon-time">Heure personnelle (facultative)</label>
-        <input id="lyon-time" type="time">
-        <button type="submit">Ajouter une étape</button>
-      </form>
-      <p id="lyon-status" class="state-message" role="status"></p>
-      <ol class="itinerary-list" id="lyon-list"></ol>
-      <button type="button" id="lyon-clear">Effacer mon itinéraire lyonnais</button>
+      <p id="personal-status" class="state-message" role="status"></p>
+      <p>Salon personnel : les informations viennent de toi. Vérifie dates, horaires et lieux auprès de l’organisateur.</p>
+      <div id="personal-plan" class="personal-plan" hidden></div>
     </section>
+  </main>
+  <div class="workspace-panels">
+    <section id="itinerary-2026" class="workspace-panel" aria-labelledby="itinerary-title" hidden></section>
+    <section id="itinerary-lyon-2027" class="workspace-panel" aria-labelledby="lyon-itinerary-title"></section>
+    <section id="itinerary-personal" class="workspace-panel" aria-labelledby="personal-itinerary-title" hidden></section>
     <section class="workspace-panel" aria-labelledby="new-salon-title">
-      <h2 id="new-salon-title">Préparer un autre salon</h2>
-      <p>Enregistre une préparation à la fois : un nouvel enregistrement remplace la précédente. L’aperçu expérimental ci-dessous ne crée pas encore de salon sélectionnable et n’importe ni exposants ni programme.</p>
+      <h2 id="new-salon-title">Mes salons</h2>
+      <p id="salons-intro">Prépare autant de salons que tu veux : chacun a son itinéraire, ses favoris et, si tu le souhaites, un plan à annoter. Tout reste dans ce navigateur.</p>
+      <ul id="salons-list" class="itinerary-list"></ul>
       <form id="salon-form">
         <fieldset id="salon-fields" disabled style="border:0;padding:0;margin:0">
-        <label for="salon-place">Lieu du salon</label><input id="salon-place" name="place" type="text" maxlength="120" required placeholder="Ville ou lieu">
-        <label for="salon-start-date">Date de début du salon</label><input id="salon-start-date" name="startDate" type="date" min="1900-01-01" max="2100-12-31" required aria-describedby="salon-date-hint">
-        <p id="salon-date-hint" hidden></p>
-        <label for="salon-url">Site officiel</label><input id="salon-url" name="url" type="url" required placeholder="https://…">
-        <label for="salon-photo">Plan du salon (image ou PDF)</label><input id="salon-photo" name="photo" type="file" accept="image/*,application/pdf,.pdf">
-        <p>Si tu enregistres la préparation, le fichier reste dans ce navigateur et n’est pas synchronisé. L’aperçu détecte les aplats colorés : il fonctionne surtout avec un plan net, coloré et vu de dessus. Les contours, hauteurs et zones détectées sont à vérifier ; les photos, plans monochromes ou fonds colorés peuvent donner un mauvais résultat. L’aperçu et le cadrage ne sont pas enregistrés.</p>
-        <img id="salon-preview" class="plan-preview" alt="Aperçu de l’image du plan" hidden>
-        <p id="salon-pdf-preview" hidden>PDF chargé localement.</p>
+        <h3 id="salon-form-title">Ajouter un salon</h3>
+        <label for="salon-name">Nom du salon</label><input id="salon-name" type="text" maxlength="120" required placeholder="Ex. Salon du livre">
+        <label for="salon-place">Lieu (facultatif)</label><input id="salon-place" type="text" maxlength="120" placeholder="Ville ou lieu">
+        <label for="salon-start-date">Date de début</label><input id="salon-start-date" type="date" min="1900-01-01" max="2100-12-31" required>
+        <label for="salon-end-date">Date de fin (facultative, 31 jours au plus)</label><input id="salon-end-date" type="date" min="1900-01-01" max="2100-12-31">
+        <label for="salon-url">Site officiel (facultatif)</label><input id="salon-url" type="url" placeholder="https://…">
+        <label for="salon-photo">Plan du salon (image ou PDF de 10 Mo maximum, facultatif)</label><input id="salon-photo" type="file" accept="image/*,application/pdf,.pdf">
+        <label id="salon-remove-plan-label" hidden><input id="salon-remove-plan" type="checkbox"> Retirer le plan enregistré</label>
+        <p id="plan-privacy">Le plan reste dans ce navigateur et n’est jamais envoyé. Tu es responsable de vérifier son édition et tes droits d’utilisation.</p>
+        <button type="submit" class="primary" id="salon-submit">Créer le salon</button>
+        <button type="button" id="salon-cancel-edit" hidden>Annuler la modification</button>
+        </fieldset>
+        <p class="state-message" id="salon-status" role="status">Chargement des salons…</p>
+      </form>
+    </section>
+    <section class="workspace-panel" aria-labelledby="import-title">
+      <h2 id="import-title">Aperçu 3D expérimental</h2>
+      <details>
+        <summary>Essayer de transformer un plan en relief</summary>
+        <p>Aucun enregistrement : l’aperçu et le cadrage sont perdus à la fermeture. Il détecte les aplats colorés et fonctionne surtout avec un plan net, coloré et vu de dessus. Les contours, hauteurs et zones détectées sont à vérifier ; les photos, plans monochromes ou fonds colorés peuvent donner un mauvais résultat. Sans fichier choisi ici, c’est le plan du salon personnel ouvert qui est utilisé. Il ne crée ni salon, ni exposants, ni programme.</p>
+        <label for="import-file">Plan à modéliser (image ou PDF, 10 Mo maximum)</label><input id="import-file" type="file" accept="image/*,application/pdf,.pdf">
         <label for="import-page">Page du PDF à modéliser</label><input id="import-page" type="number" min="1" value="1">
         <button type="button" id="import-load">Charger et cadrer le plan</button>
         <div id="import-crop" hidden>
@@ -207,34 +214,43 @@
         <p id="import-status" role="status"></p>
         <div id="import-map" aria-label="Aperçu 3D expérimental du plan importé" hidden></div>
         <p>Dans l’aperçu : glisser pour déplacer, clic droit pour tourner, molette pour zoomer ; sur mobile, un doigt pour déplacer, deux pour zoomer ou tourner.</p>
-        <button type="submit" class="primary">Enregistrer la préparation</button>
-        <button type="button" id="clear-draft">Effacer la préparation</button>
-        </fieldset>
-        <p class="state-message" id="salon-status" role="status">Chargement de la préparation locale…</p>
-      </form>
+      </details>
     </section>
     <section class="workspace-panel" aria-labelledby="backup-title">
       <h2 id="backup-title">Sauvegarder mes données</h2>
-      <p>Télécharge les deux itinéraires et la préparation enregistrés, avec son fichier. La sauvegarde n’est pas chiffrée : conserve-la en lieu sûr.</p>
+      <p>Télécharge tes itinéraires, favoris, salons personnels, repères et plans enregistrés. La sauvegarde n’est pas chiffrée : conserve-la en lieu sûr.</p>
       <button type="button" id="backup-export">Télécharger ma sauvegarde</button>
       <label for="backup-file">Fichier de sauvegarde à restaurer (25 Mo maximum)</label>
       <input id="backup-file" type="file" accept=".json,application/json">
-      <p>La restauration remplace les données de ce navigateur. Ferme les autres onglets de l’application avant de continuer.</p>
+      <p>Avant de remplacer quoi que ce soit, un résumé du fichier et des données actuelles s’affiche : tu peux annuler. Ferme les autres onglets de l’application avant de continuer.</p>
       <button type="button" id="backup-restore">Restaurer la sauvegarde</button>
       <p class="state-message" id="backup-status" role="status"></p>
     </section>
   </div>
-  <p class="notice">Itinéraires et préparation restent dans ce navigateur, sans synchronisation ni sauvegarde automatique. Ces données ne sont pas chiffrées par l’application. Évite les appareils partagés.</p>
+  <p class="notice" id="storage-notice">Itinéraires, favoris, salons personnels et plans restent dans ce navigateur, sans synchronisation ni sauvegarde automatique. Ces données ne sont pas chiffrées par l’application. Évite les appareils partagés.</p>
   <footer id="notice-2026" class="notice" hidden>Plan schématique et partiel, non affilié au Salon ; édition, dimensions et emplacements à vérifier. La boussole indique le haut du plan, pas le nord géographique. <a href="https://slpj.fr/salon/programme/" target="_blank" rel="noopener noreferrer">Programme officiel ↗</a></footer>
 </div>
 <div class="overlay" id="overlay" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="sheet-top"><button class="close" id="close" type="button" aria-label="Fermer">×</button></div>
     <h2 id="sheet-title"></h2><div class="sheet-sub" id="sheet-sub"></div>
-    <div class="sheet-box"><strong>Horaires</strong><p id="sheet-hours"></p><button class="sheet-action" id="add-stand" type="button">Ajouter cet espace à ma journée sélectionnée ci-dessous</button><p class="event-status" id="sheet-feedback" role="status"></p></div>
+    <div class="sheet-box"><strong>Horaires</strong><p id="sheet-hours"></p><button class="sheet-action" id="add-stand" type="button">Ajouter cet espace à ma journée sélectionnée ci-dessous</button><button class="sheet-action secondary" id="add-favorite" type="button">☆ Ajouter aux favoris</button><p class="event-status" id="sheet-feedback" role="status"></p></div>
     <div class="sheet-box"><strong>Programme</strong><p>Le programme n’est pas intégré à l’application. Une connexion est nécessaire pour consulter le site officiel.</p><a href="https://slpj.fr/salon/programme/" target="_blank" rel="noopener noreferrer">Voir le programme officiel ↗</a></div>
     <p class="sheet-note">Emplacement et volume approximatifs ; consulte le plan officiel pour les vérifier.</p>
   </section>
+</div>
+<div id="print-sheet" class="print-sheet"></div>
+<div class="auth-gate" id="auth-gate" hidden>
+  <form id="auth-form" class="auth-card" aria-labelledby="auth-title">
+    <h1 id="auth-title">Anaïs, aux pays des ... salons</h1>
+    <p>Application privée : connecte-toi avec ton compte.</p>
+    <label for="auth-user">Identifiant</label>
+    <input id="auth-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="100">
+    <label for="auth-password">Mot de passe</label>
+    <input id="auth-password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+    <button type="submit" class="primary">Se connecter</button>
+    <p id="auth-status" role="status"></p>
+  </form>
 </div>
 <script type="module" src="./src/app.js"></script>
 </body>

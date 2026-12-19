@@ -4,6 +4,19 @@ import { promisify } from 'node:util';
 const scrypt = promisify(callbackScrypt);
 const options = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const sessionLifetime = 8 * 60 * 60 * 1000;
+const maxFailures = 5;
+const lockDuration = 15 * 60 * 1000;
+
+// Les deux seuls comptes autorisés : aucune inscription n'existe.
+export const usernames = ['admin', 'anaïs'];
+
+const fold = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+// « anais » et « Anaïs » désignent le même compte.
+export function canonicalUsername(input) {
+  const key = fold(input);
+  return usernames.find(name => fold(name) === key) ?? null;
+}
 
 export async function hashPassword(password, salt = randomBytes(16).toString('base64url')) {
   const hash = await scrypt(password, salt, 32, options);
@@ -12,42 +25,50 @@ export async function hashPassword(password, salt = randomBytes(16).toString('ba
 
 export function createAuth(users) {
   const sessions = new Map();
-  let failures = 0, lockedUntil = 0, busy = false;
+  const failures = new Map();
+  let busy = false;
+  const dummySalt = randomBytes(16).toString('base64url');
 
   async function login(username, password) {
+    const name = canonicalUsername(username);
+    const bucket = name ?? '?';
     const now = Date.now();
-    if (now < lockedUntil) return { locked: true };
+    if (now < (failures.get(bucket)?.lockedUntil ?? 0)) return { locked: true };
     if (busy) return { busy: true };
     busy = true;
     try {
-      const user = await users.findOne({ _id: 'anaïs' });
-      if (!user || typeof user.salt !== 'string' || typeof user.hash !== 'string') {
-        throw new Error('Compte local non configuré ou invalide.');
+      const user = name ? await users.findOne({ _id: name }) : null;
+      if (name && (!user || typeof user.salt !== 'string' || typeof user.hash !== 'string')) {
+        throw new Error(`Compte « ${name} » non configuré ou invalide.`);
       }
-      const calculated = await hashPassword(password, user.salt);
-      const expected = Buffer.from(user.hash, 'base64url');
+      const calculated = await hashPassword(password, user?.salt ?? dummySalt);
       const actual = Buffer.from(calculated.hash, 'base64url');
-      if (expected.length !== actual.length || !timingSafeEqual(expected, actual) || username !== 'anaïs') {
-        failures++;
-        if (failures >= 5) { lockedUntil = Date.now() + 15 * 60 * 1000; failures = 0; }
+      const expected = user ? Buffer.from(user.hash, 'base64url') : actual;
+      const matches = expected.length === actual.length && timingSafeEqual(expected, actual);
+      if (!user || !matches) {
+        const state = failures.get(bucket) ?? { count: 0, lockedUntil: 0 };
+        state.count++;
+        if (state.count >= maxFailures) { state.lockedUntil = Date.now() + lockDuration; state.count = 0; }
+        failures.set(bucket, state);
         return { ok: false };
       }
-      failures = 0;
-      for (const [token, expiry] of sessions) if (expiry <= now) sessions.delete(token);
+      failures.delete(bucket);
+      for (const [token, session] of sessions) if (session.expiry <= now) sessions.delete(token);
       if (sessions.size >= 100) sessions.delete(sessions.keys().next().value);
       const token = randomBytes(32).toString('base64url');
-      sessions.set(token, Date.now() + sessionLifetime);
-      return { ok: true, token };
+      sessions.set(token, { user: name, expiry: Date.now() + sessionLifetime });
+      return { ok: true, token, user: name };
     } finally {
       busy = false;
     }
   }
 
+  // Renvoie le nom du compte connecté, ou null.
   function valid(token) {
-    const expiry = sessions.get(token);
-    if (!expiry) return false;
-    if (expiry <= Date.now()) { sessions.delete(token); return false; }
-    return true;
+    const session = sessions.get(token);
+    if (!session) return null;
+    if (session.expiry <= Date.now()) { sessions.delete(token); return null; }
+    return session.user;
   }
 
   return { login, valid, logout: token => sessions.delete(token) };
