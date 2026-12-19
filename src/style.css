@@ -45,7 +45,9 @@
     main[hidden],section[hidden],footer[hidden]{display:none!important}
     .edition-info h1{font:400 34px/1.1 Georgia,serif;margin:8px 0 12px}.edition-info p{color:#536659;font-size:14px;line-height:1.55}.edition-info a{color:#355e48}
     .edition-info .levels{margin-bottom:16px}.edition-info .edition-note{background:#fff;border:1px solid #d5ded2;border-radius:12px;padding:14px}
-    #palais-detail{margin-top:12px}#palais-add{min-height:44px;padding:8px 11px;background:#293e35;border:1px solid #293e35;border-radius:9px;color:#fff;font-size:12px;font-weight:700}#palais-add:disabled{opacity:.5}#salon-lyon-2027 .section-label{margin-top:18px}
+    #palais-detail{margin-top:12px}
+    #palais-2026{margin-top:12px}#palais-2026 ul{margin:6px 0 10px;padding-left:18px;color:#536659;font-size:13px;line-height:1.5}#palais-2026 details summary{cursor:pointer;color:#355e48;font-weight:700;font-size:13px;margin-top:4px}#palais-2026 .section-label{margin:14px 0 4px}
+    .palais-events{list-style:none;margin:0;padding:0}.palais-events li{display:grid;gap:2px;padding:9px 0;border-top:1px solid #e7e8df;color:#536659;font-size:13px;line-height:1.45}.palais-events strong{color:#222a27;font-size:14px}.palais-event-time{color:#355e48;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}#palais-add{min-height:44px;padding:8px 11px;background:#293e35;border:1px solid #293e35;border-radius:9px;color:#fff;font-size:12px;font-weight:700}#palais-add:disabled{opacity:.5}#salon-lyon-2027 .section-label{margin-top:18px}
     main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;padding:28px 5% 22px;flex:1}
     .sidebar h1{font:400 38px/1.05 Georgia,serif;letter-spacing:-.03em;margin:8px 0 12px}.intro{font-size:14px;line-height:1.55;color:#6b756d;margin:0 0 20px}
     .title-icon{display:inline-block;width:.78em;height:.78em;vertical-align:-.04em;color:#405b49}

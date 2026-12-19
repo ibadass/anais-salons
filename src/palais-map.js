@@ -1,3 +1,5 @@
+import { eventsByDay, formatSlot, palais2026Rooms, palaisUsages } from './palais-2026.js';
+
 const rooms = [
   {
     id: 'atrium', floor: 0, name: 'Atrium', x: -7.5, z: 0, width: 3, depth: 4,
@@ -5,7 +7,7 @@ const rooms = [
   },
   {
     id: 'corbeille', floor: 0, name: 'Salle de la Corbeille', x: 0, z: 0, width: 10, depth: 4.5,
-    description: 'En 2026, la Grande Librairie et ses libraires partenaires occupaient cette salle. Leur disposition et leur présence en 2027 restent à confirmer.'
+    description: 'En 2026, la Grande Librairie du polar et ses douze libraires partenaires occupaient cette salle. Leur disposition et leur présence en 2027 restent à confirmer.'
   },
   {
     id: 'agents', floor: 0, name: 'Agents de Change', x: 7.5, z: 0, width: 3, depth: 4,
@@ -13,7 +15,7 @@ const rooms = [
   },
   {
     id: 'ampere', floor: 1, name: 'Salle Ampère', x: -7.5, z: 0, width: 3, depth: 4,
-    description: 'Salle du premier étage, utilisée pour des conférences du festival en 2026. Programmation 2027 à confirmer.'
+    description: 'Salle du premier étage, utilisée pour dix rendez-vous du festival en 2026. Programmation 2027 à confirmer.'
   },
   {
     id: 'jacquard', floor: 1, name: 'Salle Jacquard', x: 7.5, z: 0, width: 3, depth: 4,
@@ -21,11 +23,11 @@ const rooms = [
   },
   {
     id: 'lumiere', floor: 1, name: 'Salle Lumière', x: 0, z: -4.5, width: 4, depth: 2,
-    description: 'En 2026, le palier de cette salle accueillait une librairie jeunesse. Utilisation en 2027 à confirmer.'
+    description: 'En 2026, le palier et la salle accueillaient l’espace jeunesse du festival. Utilisation en 2027 à confirmer.'
   },
   {
     id: 'garnier', floor: 1, name: 'Salle Tony Garnier', x: 0, z: 4.5, width: 4, depth: 2,
-    description: 'Salle du premier étage, utilisée pour des conférences du festival en 2026. Programmation 2027 à confirmer.'
+    description: 'Salle du premier étage, utilisée pour onze rendez-vous du festival en 2026. Programmation 2027 à confirmer.'
   }
 ];
 
@@ -36,14 +38,56 @@ export const palaisRoomByName = name => rooms.find(room => name === `${palaisRoo
 
 const noMarks = { favorites: new Set(), planned: new Set() };
 
+export const palaisRoomUsage = room => palaisUsages[palais2026Rooms[room.id]?.usage ?? 'aucun'];
+
+function node(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+// Ce que la salle accueillait en 2026, construit sans HTML injecté.
+function renderRoom2026(panel, room) {
+  const info = room && palais2026Rooms[room.id];
+  panel.hidden = !info;
+  panel.replaceChildren();
+  if (!info) return;
+  const usage = palais2026Rooms[room.id].usage;
+  panel.append(node('strong', usage === 'aucun' ? 'En 2026' : `En 2026 · ${palaisRoomUsage(room).label}`), node('p', info.summary));
+  for (const group of info.groups ?? []) {
+    const list = node('ul');
+    list.append(...group.items.map(item => node('li', item)));
+    panel.append(node('p', group.title, 'form-hint'), list);
+  }
+  const days = eventsByDay(room.id);
+  if (!days.length) return;
+  const count = days.reduce((total, day) => total + day.events.length, 0);
+  const details = node('details');
+  details.append(node('summary', `Programme 2026 dans cette salle · ${count} rendez-vous`));
+  for (const day of days) {
+    const list = node('ol', undefined, 'palais-events');
+    for (const event of day.events) {
+      const item = node('li');
+      item.append(node('span', formatSlot(event), 'palais-event-time'), node('strong', event.title),
+        node('span', `${event.kind}${event.moderator ? ` · animé par ${event.moderator}` : ''}`));
+      if (event.guests?.length) item.append(node('span', `Avec ${event.guests.join(', ')}`));
+      if (event.note) item.append(node('span', event.note));
+      list.append(item);
+    }
+    details.append(node('p', day.label, 'section-label'), list);
+  }
+  panel.append(details);
+}
+
 /**
  * Maquette du Palais de la Bourse. `hooks` (facultatif) relie la maquette aux favoris et à l’itinéraire :
  * toggleFavorite(room), marks() → { favorites, planned } (références), onReady(api).
  */
 export async function initPalaisMap(addToItinerary, hooks = {}) {
   const $ = id => document.getElementById(id);
-  const list = $('palais-rooms'), container = $('palais-map');
-  let floor = 0, selected = null, renderedFloor = null, updateScene = () => {};
+  const list = $('palais-rooms'), container = $('palais-map'), panel2026 = $('palais-2026');
+  let floor = 0, selected = null, renderedFloor = null, renderedRoom2026, updateScene = () => {};
   const currentMarks = () => hooks.marks?.() ?? noMarks;
 
   function render() {
@@ -77,6 +121,11 @@ export async function initPalaisMap(addToItinerary, hooks = {}) {
     $('palais-detail-title').textContent = selected?.name ?? 'Choisis une salle';
     $('palais-detail-text').textContent = selected?.description ?? 'Sélectionne un volume ou une salle dans la liste.';
     $('palais-add').disabled = !selected;
+    // Reconstruit seulement au changement de salle, pour garder ouvert le programme déplié.
+    if (panel2026 && renderedRoom2026 !== selected) {
+      renderRoom2026(panel2026, selected);
+      renderedRoom2026 = selected;
+    }
     document.querySelectorAll('[data-palais-floor]').forEach(button =>
       button.setAttribute('aria-pressed', String(Number(button.dataset.palaisFloor) === floor)));
     $('palais-floor-label').textContent = `${floor === 0 ? 'Rez-de-chaussée' : '1er étage'} · maquette indicative`;
@@ -153,7 +202,7 @@ export async function initPalaisMap(addToItinerary, hooks = {}) {
     const meshes = [];
     for (const room of rooms) {
       const geometry = new THREE.BoxGeometry(room.width, .6, room.depth);
-      const material = new THREE.MeshStandardMaterial({ color: room.id === 'corbeille' ? '#b76551' : '#688d78', roughness: .85 });
+      const material = new THREE.MeshStandardMaterial({ color: palaisRoomUsage(room).color, roughness: .85 });
       const block = new THREE.Mesh(geometry, material);
       block.position.set(room.x, .3, room.z);
       block.userData.room = room;
