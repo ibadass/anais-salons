@@ -48,7 +48,11 @@ Pour exécuter les vérifications :
 npm test
 ```
 
-Le dossier `dist/` contient le site statique à déployer, y compris le service worker. Il faut publier **tout son contenu** sur une origine HTTPS (ou utiliser localhost en développement), à la racine d'un site ou dans un sous-dossier. Le dépôt GitHub seul n'héberge pas l'application.
+Le dossier `dist/` contient le site statique à déployer, y compris le service worker. Il faut publier **tout son contenu** sur une origine HTTPS (ou utiliser localhost en développement), à la racine d'un site ou dans un sous-dossier.
+
+## Version en ligne
+
+L'application est publiée sur <https://ibadass.github.io/anais-salons/>, accessible depuis n'importe quel appareil. Chaque push sur `main` lance le workflow `.github/workflows/pages.yml` : il installe les dépendances, exécute `npm test` (qui construit `dist/`) et publie le résultat sur GitHub Pages. Le site est public, mais les données restent dans le navigateur de chaque appareil : les comptes et la synchronisation n'existent qu'avec le serveur local. Pour passer d'un appareil à l'autre, utilise la sauvegarde.
 
 ## Installation et hors-ligne
 
