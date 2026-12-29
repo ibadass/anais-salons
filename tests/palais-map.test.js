@@ -21,7 +21,7 @@ class Element {
 }
 
 test('les salles restent sélectionnables et ajoutables par étage sans WebGL', async () => {
-  const ids = ['palais-rooms', 'palais-map', 'palais-detail-title', 'palais-detail-text', 'palais-add',
+  const ids = ['palais-rooms', 'palais-map', 'palais-detail-title', 'palais-detail-text', 'palais-practical', 'palais-add',
     'palais-floor-label', 'palais-map-error', 'palais-reset', 'palais-zoom', 'lyon-itinerary-title', 'palais-2026'];
   const elements = Object.fromEntries(ids.map(id => [id, new Element()]));
   const floors = [0, 1].map(floor => {
@@ -43,9 +43,11 @@ test('les salles restent sélectionnables et ajoutables par étage sans WebGL', 
     assert.equal(elements['palais-map-error'].hidden, false);
     assert.equal(errors.length, 1);
     assert.equal(elements['palais-add'].disabled, true);
+    assert.equal(elements['palais-practical'].hidden, true);
     assert.equal(elements['palais-2026'].hidden, true);
     const corbeille = elements['palais-rooms'].children.find(button => button.textContent === 'Salle de la Corbeille');
     corbeille.click();
+    assert.equal(elements['palais-practical'].hidden, false);
     assert.match(elements['palais-detail-text'].textContent, /2026/);
     assert.equal(corbeille.attributes['aria-pressed'], 'true');
     assert.equal(elements['palais-2026'].hidden, false);
@@ -55,9 +57,11 @@ test('les salles restent sélectionnables et ajoutables par étage sans WebGL', 
     assert.deepEqual(added, ['Palais de la Bourse — Salle de la Corbeille']);
     floors[1].click();
     assert.equal(elements['palais-add'].disabled, true);
+    assert.equal(elements['palais-practical'].hidden, true);
     assert.equal(floors[1].attributes['aria-pressed'], 'true');
     assert(!elements['palais-rooms'].children.some(button => button.textContent === 'Salle de la Corbeille'));
     elements['palais-rooms'].children.find(button => button.textContent === 'Salle Ampère').click();
+    assert.equal(elements['palais-practical'].hidden, false);
     const programme = elements['palais-2026'].children.at(-1);
     assert.match(programme.children[0].textContent, /10 rendez-vous/);
     elements['palais-rooms'].children.find(button => button.textContent === 'Salle Lumière').click();

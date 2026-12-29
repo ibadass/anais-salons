@@ -126,11 +126,12 @@ L'application sert d'aide personnelle à la visite : elle ne remplace ni les inf
 3. **Sur place :** repères sur les plans existants et liste imprimable. ✅
 4. **Ensuite :** événements personnels, annotations de plans et amélioration de la restauration. ✅
 
-Cet ordre privilégie un usage complet sans connexion avant d'envisager des fonctions plus coûteuses, comme la synchronisation entre appareils, les rappels système ou un calcul de trajet. Ces dernières demanderaient des choix supplémentaires sur la confidentialité, les permissions et la fiabilité des données de circulation.
+Cet ordre privilégie un usage complet sans connexion. Une synchronisation par serveur local a ensuite été ajoutée pour deux comptes, avec résolution manuelle des conflits ; elle n'est pas disponible sur GitHub Pages. Les rappels système et le calcul de trajet demanderaient des choix supplémentaires sur les permissions et la fiabilité des données de circulation.
 
 ## Reste à discuter
 
 - Sauvegarde chiffrée (choix du mécanisme et de la gestion du mot de passe).
-- Synchronisation entre appareils, rappels système, calcul de trajet : non commencés, voir ci-dessus.
+- Synchronisation accessible à distance : non implémentée ; le serveur existant est limité à la machine locale.
+- Rappels système, calcul de trajet : non commencés.
 - Import d'un programme officiel : dépend d'une source autorisée et exploitable.
 - Transformer un plan personnel en salon 3D consultable : l'aperçu reste expérimental.

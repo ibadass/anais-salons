@@ -129,6 +129,7 @@ export async function initPalaisMap(addToItinerary, hooks = {}) {
     }
     $('palais-detail-title').textContent = selected?.name ?? 'Choisis une salle';
     $('palais-detail-text').textContent = selected?.description ?? 'Sélectionne un volume ou une salle dans la liste.';
+    $('palais-practical').hidden = !selected;
     $('palais-add').disabled = !selected;
     // Reconstruit seulement au changement de salle, pour garder ouvert le programme déplié.
     if (panel2026 && renderedRoom2026 !== selected) {
