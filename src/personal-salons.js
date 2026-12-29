@@ -22,7 +22,7 @@ const summaryText = salon => [salon.place, datesText(salon)].filter(Boolean).joi
  * Salons personnels : création, modification, suppression, et page du salon sélectionné
  * (itinéraire, favoris, plan annoté). Les salons intégrés restent gérés par l’application.
  */
-export async function initPersonalSalons({ menu, onOpen, onClose, onChange }) {
+export async function initPersonalSalons({ menu, onOpen, onClose, onChange, onManage }) {
   const $ = id => document.getElementById(id);
   const form = $('salon-form'), status = $('salon-status'), fields = $('salon-fields');
   const input = { name: $('salon-name'), place: $('salon-place'), start: $('salon-start-date'), end: $('salon-end-date'),
@@ -180,6 +180,7 @@ export async function initPersonalSalons({ menu, onOpen, onClose, onChange }) {
   function startEdit(id) {
     const salon = salons.find(item => item.id === id);
     if (!salon) return;
+    onManage?.();
     editingId = id;
     input.name.value = salon.name;
     input.place.value = salon.place;
@@ -267,6 +268,7 @@ export async function initPersonalSalons({ menu, onOpen, onClose, onChange }) {
       resetForm();
       say('');
     }
+    onManage?.();
     $('salon-form-details').open = true;
   });
 

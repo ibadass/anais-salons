@@ -21,7 +21,7 @@ class Element {
 }
 
 test('les salles restent sélectionnables et ajoutables par étage sans WebGL', async () => {
-  const ids = ['palais-rooms', 'palais-map', 'palais-detail-title', 'palais-detail-text', 'palais-practical', 'palais-add',
+  const ids = ['palais-rooms', 'palais-map', 'palais-detail', 'palais-detail-title', 'palais-detail-text', 'palais-practical', 'palais-add',
     'palais-floor-label', 'palais-map-error', 'palais-reset', 'palais-zoom', 'lyon-itinerary-title', 'palais-2026'];
   const elements = Object.fromEntries(ids.map(id => [id, new Element()]));
   const floors = [0, 1].map(floor => {

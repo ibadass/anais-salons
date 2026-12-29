@@ -142,9 +142,10 @@ export async function initPalaisMap(addToItinerary, hooks = {}) {
     updateScene(floor, selected?.id, marks);
   }
 
-  function select(room) {
+  function select(room, { scroll = false } = {}) {
     selected = room;
     render();
+    if (scroll) $('palais-detail').scrollIntoView?.({ block: 'center', behavior: 'smooth' });
   }
 
   $('palais-favorite')?.addEventListener('click', () => { if (selected) hooks.toggleFavorite?.(selected); });
@@ -153,9 +154,7 @@ export async function initPalaisMap(addToItinerary, hooks = {}) {
       const room = rooms.find(item => item.id === id);
       if (!room) return;
       floor = room.floor;
-      selected = room;
-      render();
-      container.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      select(room, { scroll: true });
     },
     refreshMarks: () => render()
   });
@@ -271,7 +270,7 @@ export async function initPalaisMap(addToItinerary, hooks = {}) {
       point.set((event.clientX - rect.left) / rect.width * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
       raycaster.setFromCamera(point, camera);
       const hit = raycaster.intersectObjects(meshes.filter(mesh => mesh.parent.visible), false)[0];
-      if (hit) select(hit.object.userData.room);
+      if (hit) select(hit.object.userData.room, { scroll: true });
     });
     const resize = () => {
       const { width, height } = container.getBoundingClientRect();

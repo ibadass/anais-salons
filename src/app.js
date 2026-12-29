@@ -671,7 +671,7 @@ import { initDream } from './dream.js';
   });
   function showEdition(edition,personalName=null) {
     const choices={2026:['salon-plan','SLPJ - Montreuil 2026'],2025:['salon-2025','SLPJ - Montreuil 2025'],lyon:['salon-lyon-2027','Quais du Polar - Lyon 2027'],personal:['salon-personal',personalName]};
-    const [active,label]=choices[edition];
+    const [active,label]=choices[edition] ?? [null,'Mes salons'];
     for (const [id] of Object.values(choices)) {
       $(id).hidden=id!==active;
       const link=salonMenu.querySelector(`a[href="#${id}"]`);
@@ -682,9 +682,10 @@ import { initDream } from './dream.js';
     $('itinerary-2026').hidden=edition!==2026;
     $('itinerary-lyon-2027').hidden=edition!=='lyon';
     $('itinerary-personal').hidden=edition!=='personal';
+    $('accueil').hidden=edition!=='home';
     $('notice-2026').hidden=edition!==2026;
     personal?.setActive(edition==='personal');
-    salonMenu.querySelector('.salon-menu-label').textContent=`Salons · ${label}`;
+    salonMenu.querySelector('.salon-menu-label').textContent=edition==='home' ? label : `Salons · ${label}`;
     if (edition==='lyon' && !palaisMapStarted) {
       palaisMapStarted=true;
       initPalaisMap((name,options) => lyonPanel.add({name,...options}),{
@@ -703,20 +704,26 @@ import { initDream } from './dream.js';
   salonMenu.querySelector('a[href="#salon-lyon-2027"]').addEventListener('click',() => showEdition('lyon'));
   salonMenu.querySelector('a[href="#itinerary-title"]').addEventListener('click',() => showEdition(2026));
   salonMenu.querySelector('a[href="#lyon-itinerary-title"]').addEventListener('click',() => showEdition('lyon'));
+  document.querySelectorAll('.featured-salons a').forEach(link => link.addEventListener('click', () => {
+    showEdition(link.hash === '#salon-plan' ? 2026 : link.hash === '#salon-2025' ? 2025 : 'lyon');
+  }));
+  document.querySelector('.home-link').addEventListener('click', () => showEdition('home'));
   const personalHashId=() => location.hash.startsWith('#personal-') && location.hash!=='#personal-itinerary-title' ? location.hash.slice('#personal-'.length) : null;
   window.addEventListener('hashchange',() => {
+    if(['','#accueil','#new-salon-title'].includes(location.hash)) showEdition('home');
     if(location.hash==='#salon-2025') showEdition(2025);
     if(['#salon-lyon-2027','#lyon-itinerary-title'].includes(location.hash)) showEdition('lyon');
     if(location.hash==='#salon-plan' || location.hash==='#itinerary-title') showEdition(2026);
     const id=personalHashId();
     if(id && personal?.has(id)) personal.open(id);
   });
-  showEdition(location.hash==='#salon-2025' ? 2025 : ['#salon-plan','#itinerary-title'].includes(location.hash) ? 2026 : 'lyon');
+  showEdition(location.hash==='#salon-2025' ? 2025 : ['#salon-plan','#itinerary-title'].includes(location.hash) ? 2026 : ['#salon-lyon-2027','#lyon-itinerary-title'].includes(location.hash) ? 'lyon' : 'home');
   initPersonalSalons({
     menu:salonMenu,
     onChange:salons => dream.setPersonalSalons(salons),
     onOpen:salon => showEdition('personal',salon.name),
-    onClose:() => { showEdition('lyon'); $('new-salon-title').scrollIntoView?.({block:'start'}); }
+    onManage:() => { $('accueil').hidden=false; },
+    onClose:() => { showEdition('home'); $('new-salon-title').scrollIntoView?.({block:'start'}); }
   }).then(api => {
     personal=api;
     personalReady=true;
@@ -733,7 +740,7 @@ import { initDream } from './dream.js';
   function startCloud() { if (cloud && authenticated && personalReady) cloud.start(); }
   if (serverMode()) {
     $('storage-notice').textContent='Tes données sont enregistrées sur cet appareil puis synchronisées avec le serveur local, partagé par les deux comptes autorisés. Elles ne sont pas chiffrées par l’application. Se déconnecter efface les données de cet appareil.';
-    $('salons-intro').textContent='Tes salons, itinéraires et plans sont partagés avec l’autre compte.';
+    $('salons-intro').textContent='Choisis un salon pour préparer ta visite. Tes salons sont partagés avec l’autre compte.';
     $('plan-privacy').textContent='Le plan est enregistré dans ce navigateur et synchronisé avec le serveur local, donc visible des deux comptes. Tu es responsable de vérifier son édition et tes droits d’utilisation.';
     cloud=createCloudSync({
       data:{

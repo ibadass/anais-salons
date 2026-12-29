@@ -53,6 +53,7 @@
   <p class="dream-greeting"><span id="dream-hello">Bonjour Anaïs</span><span class="dream-star" aria-hidden="true">✦</span><span id="dream-countdown"></span></p>
   <p class="notice" id="offline-status" role="status">Préparation du mode hors ligne…</p>
   <nav class="salon-navigation" aria-label="Salons et navigation">
+    <a class="home-link" href="#accueil">Mes salons</a>
     <details class="salon-menu" id="salon-menu">
       <summary aria-label="Menu : salons et navigation"><span class="salon-menu-label">Salons · Quais du Polar - Lyon 2027</span><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="mobile-menu-label">Menu</span></summary>
       <div class="salon-menu-links">
@@ -84,7 +85,11 @@
   <main id="salon-plan" hidden>
     <aside class="sidebar">
       <h1 aria-label="Le Salon, à portée de pied et de stylo.">Le Salon,<br>à portée de <svg class="title-icon footsteps" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><g transform="translate(2 8) rotate(-17 7 12)"><path d="M4 7.5C3 9.5 4 11.6 5.3 13.2c1 1.3 1.4 2.5 1.3 4.1-.1 2 1 3.1 2.4 3.1s2.3-1.3 2-3.1c-.3-1.6-.1-2.7.7-4.2 1-1.9 1.7-4 .4-5.7C10.7 5.5 5.2 5.5 4 7.5Z"/><circle cx="4.3" cy="5.1" r="1"/><circle cx="6.3" cy="3.9" r="1.05"/><circle cx="8.5" cy="3.4" r="1.1"/><circle cx="10.8" cy="3.7" r="1.2"/><ellipse cx="13" cy="4.7" rx="1.45" ry="1.7"/></g><g transform="translate(18 0) rotate(17 7 12)"><path d="M4 7.5C3 9.5 4 11.6 5.3 13.2c1 1.3 1.4 2.5 1.3 4.1-.1 2 1 3.1 2.4 3.1s2.3-1.3 2-3.1c-.3-1.6-.1-2.7.7-4.2 1-1.9 1.7-4 .4-5.7C10.7 5.5 5.2 5.5 4 7.5Z"/><ellipse cx="3.5" cy="4.7" rx="1.45" ry="1.7"/><circle cx="5.7" cy="3.7" r="1.2"/><circle cx="8" cy="3.4" r="1.1"/><circle cx="10.2" cy="3.9" r="1.05"/><circle cx="12.2" cy="5.1" r="1"/></g></svg> &amp; <svg class="title-icon autograph" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 21l2.2-5L27.5 4.7a2.2 2.2 0 0 1 3.1 3.1L19.3 19.1 14 21Z"/><path d="m24.7 7.5 3.1 3.1M16.2 16l3.1 3.1"/><path d="M3 28.5c2.4-5.7 6.2-8.8 7.7-6.8 1.4 1.9-2.5 6.8-1 7.7 1.5.9 3.5-2.4 4.8-3.2-.5 2.5.3 3.2 2 1.5 1.1-1.1 2.2-1.7 2.8-1.2.7.5-.3 2.1.7 2.4 1.6.5 3.7-.7 5.6-1.1"/><path d="M6 32c6.8-1.5 15.6-1.7 24.7-2"/></svg>.</h1>
-      <p class="intro">Montreuil 2026 · Choisis un espace sur le plan schématique. ★ favori · 📍 étape du jour.</p>
+      <p class="intro">Montreuil 2026 · Choisis un espace sur le plan schématique et partiel. ★ favori · 📍 étape du jour.</p>
+      <p class="form-hint">Pour retrouver tous les exposants et leurs emplacements, consulte les plans officiels :
+        <a href="https://slpj.fr/content/uploads/2026/11/PlanA3_niveau0.pdf" target="_blank" rel="noopener noreferrer">niveau 0 ↗</a> ·
+        <a href="https://slpj.fr/content/uploads/2026/11/PlanA3suite1.pdf" target="_blank" rel="noopener noreferrer">niveau 1 ↗</a>.
+      </p>
       <div class="controls">
         <nav class="quick-links" aria-label="Accès rapide"><a href="#itinerary-title">Mon itinéraire ↓</a></nav>
         <label class="search-label" for="search">Trouver un espace</label>
@@ -103,21 +108,24 @@
         <div class="stand-list" id="stand-list"></div>
       </section>
     </aside>
+    <details class="map-disclosure">
+      <summary>Voir le plan 3D</summary>
     <section class="map-shell" aria-label="Plan interactif en trois dimensions">
       <div id="map"></div>
       <div class="map-error" id="map-error" role="status" hidden></div>
       <div class="map-top"><div class="map-title"><strong>Vue du salon</strong><span id="map-floor">Niveau 0</span></div><button id="reset" type="button">↺ &nbsp;Recentrer</button></div>
       <div class="map-bottom"><div class="gesture"><strong>Manipuler le plan</strong><span class="gesture-desktop">Glisser : déplacer · clic droit + glisser : tourner et incliner<br>Molette : zoomer</span><span class="gesture-mobile">1 doigt : déplacer · 2 doigts : pincer, tourner ou incliner</span></div><div class="map-actions"><button id="compass" class="compass" type="button" aria-label="Réorienter vers le haut du plan" title="Réorienter vers le haut du plan, sans changer le zoom"><span class="compass-arrow" id="compass-arrow" aria-hidden="true">▲</span><span>Plan</span></button><button id="zoom-in" type="button" aria-label="Zoomer">＋</button></div></div>
     </section>
+    </details>
   </main>
   <main id="salon-2025" hidden>
     <section class="edition-info">
       <h1>SLPJ - Montreuil 2025</h1>
-      <p>Le plan officiel est disponible en ligne. Une connexion est nécessaire pour consulter ce lien.</p>
+      <p>Les stands ne sont pas interactifs dans l’application. Consulte le plan officiel et la liste des exposants en ligne.</p>
       <p><a href="https://slpj.fr/content/uploads/2025/11/SLPJ25_PLAN_EXPOSANTS_FESTIVAL.pdf" target="_blank" rel="noopener noreferrer">Voir le plan officiel 2025 ↗</a></p>
     </section>
   </main>
-  <main id="salon-lyon-2027">
+  <main id="salon-lyon-2027" hidden>
     <section class="edition-info">
       <h1>Quais du Polar · Lyon 2027</h1>
       <p>Du 2 au 4 avril 2027 · 23e édition · Thème : « Les règles du jeu : justice, pouvoir et démocratie ».</p>
@@ -146,8 +154,10 @@
       <div class="edition-note" id="palais-detail" role="status">
         <strong id="palais-detail-title">Choisis une salle</strong>
         <p id="palais-detail-text">Sélectionne un volume ou une salle dans la liste.</p>
-        <button type="button" id="palais-add" disabled>Ajouter à ma journée</button>
-        <button type="button" id="palais-favorite" disabled>☆ Ajouter aux favoris</button>
+        <div class="itinerary-actions">
+          <button type="button" id="palais-add" disabled>Ajouter à ma journée</button>
+          <button type="button" id="palais-favorite" disabled>☆ Ajouter aux favoris</button>
+        </div>
         <div id="palais-practical" hidden>
           <p>Programme et horaires 2027 à confirmer.</p>
           <details class="info-details">
@@ -166,12 +176,15 @@
       <div class="edition-note palais-2026" id="palais-2026" hidden></div>
       <p class="form-hint">Repères : ★ favori · 📍 dans la journée affichée de ton itinéraire.</p>
     </section>
+    <details class="map-disclosure">
+      <summary>Voir la maquette 3D</summary>
     <section class="map-shell" aria-label="Maquette 3D indicative du Palais de la Bourse">
       <div id="palais-map"></div>
       <div class="map-error" id="palais-map-error" role="status" hidden></div>
       <div class="map-top"><div class="map-title"><strong>Palais de la Bourse</strong><span id="palais-floor-label">Rez-de-chaussée · maquette indicative</span></div><button id="palais-reset" type="button">↺ &nbsp;Recentrer</button></div>
       <div class="map-bottom"><div class="gesture"><strong>Manipuler la maquette</strong><span class="gesture-desktop">Glisser : déplacer · clic droit + glisser : tourner<br>Molette : zoomer</span><span class="gesture-mobile">1 doigt : déplacer · 2 doigts : zoomer ou tourner</span></div><div class="map-actions"><button id="palais-zoom" type="button" aria-label="Zoomer sur le Palais">＋</button></div></div>
     </section>
+    </details>
   </main>
   <main id="salon-personal" hidden>
     <section class="edition-info">
@@ -189,17 +202,22 @@
   </main>
   <div class="workspace-panels">
     <section id="itinerary-2026" class="workspace-panel" aria-labelledby="itinerary-title" hidden></section>
-    <section id="itinerary-lyon-2027" class="workspace-panel" aria-labelledby="lyon-itinerary-title"></section>
+    <section id="itinerary-lyon-2027" class="workspace-panel" aria-labelledby="lyon-itinerary-title" hidden></section>
     <section id="itinerary-personal" class="workspace-panel" aria-labelledby="personal-itinerary-title" hidden></section>
-    <section class="workspace-panel" aria-labelledby="new-salon-title">
+    <section class="workspace-panel salons-home" id="accueil" aria-labelledby="new-salon-title">
       <h2 id="new-salon-title">Mes salons</h2>
-      <p id="salons-intro">Tes salons, itinéraires et plans restent dans ce navigateur.</p>
+      <p id="salons-intro">Choisis un salon pour préparer ta visite.</p>
+      <div class="featured-salons" aria-label="Salons à explorer">
+        <a href="#salon-lyon-2027"><strong>Quais du Polar</strong><span>Lyon · 2 – 4 avril 2027</span><span>Explorer →</span></a>
+        <a href="#salon-plan"><strong>Salon du livre jeunesse</strong><span>Montreuil · 2026</span><span>Explorer →</span></a>
+        <a href="#salon-2025"><strong>Salon du livre jeunesse</strong><span>Montreuil · 2025</span><span>Explorer →</span></a>
+      </div>
+      <ul id="salons-list" class="itinerary-list"></ul>
       <div class="salon-selection">
         <p id="salon-selection-intro">Sélection de salons à découvrir · Dates à vérifier.</p>
         <button type="button" id="salon-selection-add" disabled>Ajouter la sélection à mes salons</button>
         <p class="state-message" id="salon-selection-status" role="status"></p>
       </div>
-      <ul id="salons-list" class="itinerary-list"></ul>
       <details class="workspace-disclosure" id="salon-form-details">
       <summary id="salon-form-title">Ajouter un salon</summary>
       <form id="salon-form">
@@ -265,7 +283,7 @@
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="sheet-top"><button class="close" id="close" type="button" aria-label="Fermer">×</button></div>
     <h2 id="sheet-title"></h2><div class="sheet-sub" id="sheet-sub"></div>
-    <div class="sheet-box"><strong>Horaires</strong><p id="sheet-hours"></p><button class="sheet-action" id="add-stand" type="button">Ajouter cet espace à ma journée sélectionnée ci-dessous</button><button class="sheet-action secondary" id="add-favorite" type="button">☆ Ajouter aux favoris</button><p class="event-status" id="sheet-feedback" role="status"></p></div>
+    <div class="sheet-box"><strong>Horaires</strong><p id="sheet-hours"></p><div class="itinerary-actions"><button class="sheet-action" id="add-stand" type="button">Ajouter cet espace à ma journée sélectionnée ci-dessous</button><button class="sheet-action secondary" id="add-favorite" type="button">☆ Ajouter aux favoris</button></div><p class="event-status" id="sheet-feedback" role="status"></p></div>
     <div class="sheet-box"><strong>Programme</strong><p>Le programme n’est pas intégré à l’application. Une connexion est nécessaire pour consulter le site officiel.</p><a href="https://slpj.fr/salon/programme/" target="_blank" rel="noopener noreferrer">Voir le programme officiel ↗</a></div>
     <p class="sheet-note">Emplacement et volume approximatifs ; consulte le plan officiel pour les vérifier.</p>
   </section>
