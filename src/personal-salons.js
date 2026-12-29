@@ -5,6 +5,7 @@ import {
 import { createItineraryPanel } from './itinerary-panel.js';
 import { createPlanViewer } from './plan-viewer.js';
 import { formatShortDate } from './time.js';
+import { mergeSalonSelection, salonSelection, selectionCheckedOn, SelectionLimitError } from './salon-selection.js';
 
 const noMarks = { favorites: new Set(), planned: new Set() };
 
@@ -121,7 +122,7 @@ export async function initPersonalSalons({ menu, onOpen, onClose, onChange }) {
     panel = createItineraryPanel({
       container: $('itinerary-personal'), storage: createStepsStorage(id), favoritesStorage: createFavoritesStorage(id),
       idField: 'id', titleId: 'personal-itinerary-title', salonName: salon.name,
-      intro: 'Ajoute tes propres étapes, événements et favoris. Ce sont des repères personnels à vérifier : aucun trajet, horaire officiel ou temps de déplacement n’est calculé.',
+      intro: 'Organise ta journée. Trajets non calculés · Horaires à vérifier.',
       days: steps => salonDays(salon, steps).map(day => ({
         value: day.value, label: `${formatShortDate(day.value)}${day.outside ? ' (hors dates du salon)' : ''}`
       })),
@@ -191,6 +192,7 @@ export async function initPersonalSalons({ menu, onOpen, onClose, onChange }) {
     $('salon-cancel-edit').hidden = false;
     $('salon-remove-plan-label').hidden = false;
     $('salon-form-title').textContent = `Modifier : ${salon.name}`;
+    $('salon-form-details').open = true;
     say('');
     $('salon-form-title').scrollIntoView?.({ block: 'start' });
     input.name.focus();
@@ -226,6 +228,7 @@ export async function initPersonalSalons({ menu, onOpen, onClose, onChange }) {
       await refresh();
       say(creating ? 'Salon créé sur cet appareil.' : 'Salon modifié.');
       resetForm();
+      $('salon-form-details').open = false;
       openSalon(id, { scroll: true });
     } catch (error) {
       console.error('Enregistrement du salon impossible :', error);
@@ -233,7 +236,39 @@ export async function initPersonalSalons({ menu, onOpen, onClose, onChange }) {
       await refresh();
     } finally { fields.disabled = false; }
   });
-  $('salon-cancel-edit').addEventListener('click', () => { resetForm(); say(''); });
+  $('salon-cancel-edit').addEventListener('click', () => { resetForm(); $('salon-form-details').open = false; say(''); });
+  const selectionButton = $('salon-selection-add'), selectionStatus = $('salon-selection-status');
+  $('salon-selection-intro').textContent = `${salonSelection.length} salons à découvrir · Sources officielles relevées le ${selectionCheckedOn}. Dates à vérifier.`;
+  selectionButton.addEventListener('click', async () => {
+    selectionButton.disabled = true;
+    selectionStatus.textContent = '';
+    try {
+      const current = await storage.read();
+      const pending = mergeSalonSelection(current);
+      if (!pending.result) {
+        selectionStatus.textContent = 'La sélection est déjà dans tes salons.';
+        return;
+      }
+      const added = await storage.update(mergeSalonSelection);
+      if (!await refresh()) {
+        selectionStatus.textContent = 'Sélection enregistrée, mais affichage impossible. Recharge la page.';
+        return;
+      }
+      selectionStatus.textContent = added ? `${added} salon(s) ajouté(s) à tes salons.` : 'La sélection est déjà dans tes salons.';
+    } catch (error) {
+      console.error('Ajout de la sélection impossible :', error);
+      selectionStatus.textContent = error instanceof SelectionLimitError
+        ? error.message : 'Impossible d’ajouter la sélection. Vérifie le stockage du navigateur.';
+    } finally { selectionButton.disabled = false; }
+  });
+  menu.querySelector('a[href="#new-salon-title"]').addEventListener('click', event => {
+    if (editingId !== null) {
+      if (!confirm('Abandonner la modification en cours pour ajouter un salon ?')) { event.preventDefault(); return; }
+      resetForm();
+      say('');
+    }
+    $('salon-form-details').open = true;
+  });
 
   $('personal-edit').addEventListener('click', () => { if (currentId) startEdit(currentId); });
   $('personal-delete').addEventListener('click', async () => {
@@ -267,6 +302,7 @@ export async function initPersonalSalons({ menu, onOpen, onClose, onChange }) {
   const ok = await refresh();
   if (ok) say('');
   fields.disabled = !ok;
+  selectionButton.disabled = !ok;
 
   return {
     open: id => openSalon(id),

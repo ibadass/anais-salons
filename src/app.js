@@ -37,7 +37,7 @@ import { initDream } from './dream.js';
     container: $('itinerary-2026'), storage: createItineraryStorage(montreuilKey, validMontreuil, true),
     favoritesStorage: createFavoritesStorage(montreuilSalonId), idField: 'key', titleId: 'itinerary-title',
     salonName: 'SLPJ - Montreuil 2026', legacyCleanup: true, printTarget: $('print-sheet'), initialDay: '2026-11-28',
-    intro: 'Pour Montreuil 2026, ajoute des espaces depuis leur fiche et organise chaque journée. Cette liste ne calcule pas de trajet dans les allées.',
+    intro: 'Organise ta journée à Montreuil. Aucun trajet n’est calculé.',
     days: () => Array.from({ length: 6 }, (_, index) => ({ value: `2026-11-${25 + index}`, label: `${25 + index} novembre 2026` })),
     refOf: step => step.standId ? `${step.floor}:${step.standId}` : null,
     reference: step => step.standId ? `Repère ${step.standId} · Niveau ${step.floor}` : null,
@@ -659,7 +659,7 @@ import { initDream } from './dream.js';
   const lyonPanel=createItineraryPanel({
     container:$('itinerary-lyon-2027'), storage:createItineraryStorage(lyonKey,validLyon), favoritesStorage:createFavoritesStorage(lyonSalonId),
     idField:'id', titleId:'lyon-itinerary-title', salonName:'Quais du Polar 2027', legacyCleanup:true, printTarget:$('print-sheet'),
-    intro:'Ajoute les lieux annoncés ou tes propres étapes. Ce sont des repères à vérifier pour le jour choisi : leur ordre est libre et aucun trajet, horaire officiel ou temps de déplacement n’est calculé.',
+    intro:'Organise ta journée. Trajets non calculés · Horaires à vérifier.',
     days:() => [['2027-04-02','2 avril 2027'],['2027-04-03','3 avril 2027'],['2027-04-04','4 avril 2027']].map(([value,label]) => ({value,label})),
     quickAdds:['Palais de la Bourse','Hôtel de Ville','Chapelle de la Trinité'].map(name => ({label:name,name})),
     refOf:lyonRefOf,
@@ -733,7 +733,7 @@ import { initDream } from './dream.js';
   function startCloud() { if (cloud && authenticated && personalReady) cloud.start(); }
   if (serverMode()) {
     $('storage-notice').textContent='Tes données sont enregistrées sur cet appareil puis synchronisées avec le serveur local, partagé par les deux comptes autorisés. Elles ne sont pas chiffrées par l’application. Se déconnecter efface les données de cet appareil.';
-    $('salons-intro').textContent='Prépare autant de salons que tu veux : chacun a son itinéraire, ses favoris et, si tu le souhaites, un plan à annoter. Les salons sont partagés avec l’autre compte.';
+    $('salons-intro').textContent='Tes salons, itinéraires et plans sont partagés avec l’autre compte.';
     $('plan-privacy').textContent='Le plan est enregistré dans ce navigateur et synchronisé avec le serveur local, donc visible des deux comptes. Tu es responsable de vérifier son édition et tes droits d’utilisation.';
     cloud=createCloudSync({
       data:{

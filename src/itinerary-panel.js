@@ -62,8 +62,8 @@ export function createItineraryPanel(config) {
       el('p', { className: 'form-hint', text: 'Ce que tu saisis ici vient de toi. Indique la source et la date à laquelle tu l’as vérifiée si tu reprends une information officielle.' }),
       labelled('Lien de la source', sourceInput), labelled('Vérifié le', verifiedInput)),
     el('div', { className: 'itinerary-actions' }, submit, cancel));
-  const formDetails = el('details', { className: 'add-step' },
-    el('summary', { text: 'Ajouter ou modifier une étape ou un événement' }), form);
+  const formSummary = el('summary', { text: '＋ Ajouter une étape' });
+  const formDetails = el('details', { className: 'add-step' }, formSummary, form);
 
   const quick = el('div', { className: 'itinerary-actions' });
   for (const item of quickAdds) {
@@ -93,9 +93,11 @@ export function createItineraryPanel(config) {
 
   container.replaceChildren(title, el('p', { text: intro }),
     labelled('Jour de visite', daySelect), labelled('Affichage', viewSelect), noDays, status, warning, list,
-    el('div', { className: 'itinerary-actions' }, printButton, shareButton, clearButton), shareBox,
     ...(quickAdds.length ? [el('p', { text: 'Lieux annoncés :' }), quick] : []), formDetails,
-    favoritesTitle, favoritesStatus, favoritesList, favoriteForm);
+    favoritesTitle, favoritesStatus, favoritesList,
+    el('details', { className: 'workspace-disclosure' }, el('summary', { text: '＋ Ajouter un favori' }), favoriteForm),
+    el('details', { className: 'workspace-disclosure' }, el('summary', { text: 'Imprimer, partager ou effacer' }),
+      el('div', { className: 'itinerary-actions' }, printButton, shareButton, clearButton), shareBox));
 
   const dayItems = () => steps.filter(step => step.date === day);
   const displayed = () => view === 'time' ? sortChronologically(dayItems()) : dayItems();
@@ -118,6 +120,7 @@ export function createItineraryPanel(config) {
   function reset() {
     editing = null;
     form.reset();
+    formSummary.textContent = '＋ Ajouter une étape';
     submit.textContent = 'Ajouter à ma journée';
     cancel.hidden = true;
   }
@@ -132,6 +135,7 @@ export function createItineraryPanel(config) {
     noteInput.value = step.note ?? '';
     sourceInput.value = step.sourceUrl ?? '';
     verifiedInput.value = step.verifiedOn ?? '';
+    formSummary.textContent = 'Modifier une étape';
     submit.textContent = 'Enregistrer les modifications';
     cancel.hidden = false;
     formDetails.open = true;

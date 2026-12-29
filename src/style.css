@@ -6,7 +6,7 @@
     *{box-sizing:border-box} body{margin:0} button,input{font:inherit} button{cursor:pointer} button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ee9b56;outline-offset:3px}
     body{background:radial-gradient(ellipse at 85% 12%,var(--season-glow),transparent 60%),radial-gradient(ellipse at 0% 85%,var(--season-second),transparent 55%),radial-gradient(ellipse at 65% 75%,var(--season-third,#f7e5df),transparent 55%),linear-gradient(155deg,var(--season-base),#faf7ed)}
     .season-decor{position:fixed;inset:0;pointer-events:none;overflow:hidden;color:var(--season-ink)}
-    .season-decor svg{position:absolute;width:clamp(105px,17vw,235px);height:auto;opacity:.48}
+    .season-decor svg{position:absolute;width:clamp(105px,17vw,235px);height:auto;opacity:.24}
     .season-decor svg:nth-child(1){top:9%;right:2%;transform:rotate(15deg)}
     .season-decor svg:nth-child(2){bottom:5%;left:2%;transform:rotate(-25deg);color:var(--season-accent)}
     .season-decor svg:nth-child(3){top:38%;left:3%;width:clamp(65px,10vw,145px);transform:rotate(30deg)}
@@ -39,12 +39,19 @@
     .salon-menu summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 14px;border:1px solid #d5ded2;border-radius:12px;background:#fff;color:#35513d;cursor:pointer;list-style:none;font-size:13px;font-weight:700}
     .salon-menu summary::-webkit-details-marker{display:none}.salon-menu summary::after{content:"▾";font-size:16px}.salon-menu[open] summary::after{content:"▴"}
     .menu-icon,.mobile-menu-label,.salon-menu-links a.mobile-menu-item{display:none}
-    .salon-menu-links{position:absolute;top:calc(100% + 6px);left:0;right:0;padding:6px;border:1px solid #d5ded2;border-radius:12px;background:#fff;box-shadow:0 10px 25px #293e3526}
+    .salon-menu-links{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:min(60dvh,480px);overflow-y:auto;overscroll-behavior:contain;padding:6px;border:1px solid #d5ded2;border-radius:12px;background:#fff;box-shadow:0 10px 25px #293e3526}
     .salon-menu-links a{display:flex;align-items:center;min-height:44px;padding:10px;border-radius:8px;color:#35513d;text-decoration:none;font-size:13px;font-weight:700}
     .salon-menu-links a:hover,.salon-menu-links a[aria-current=page]{background:#f1f5ee}.salon-menu-links a[aria-current=page]::after{content:"✓";margin-left:auto}
     main[hidden],section[hidden],footer[hidden]{display:none!important}
     .edition-info h1{font:400 34px/1.1 Georgia,serif;margin:8px 0 12px}.edition-info p{color:#536659;font-size:14px;line-height:1.55}.edition-info a{color:#355e48}
     .edition-info .levels{margin-bottom:16px}.edition-info .edition-note{background:#fff;border:1px solid #d5ded2;border-radius:12px;padding:14px}
+    .map-disclaimer{font-size:12px!important;color:#5a685e!important}
+    .info-details{margin:12px 0}.info-details summary,.workspace-disclosure>summary{cursor:pointer;color:#35513d;font-size:13px;font-weight:700;line-height:1.4}
+    .workspace-disclosure{margin:14px 0 0;padding:12px;border:1px solid #e3e7dd;border-radius:12px}
+    .workspace-disclosure>summary{min-height:24px}
+    .workspace-disclosure[open]>summary{margin-bottom:12px}
+    .salon-selection{margin:14px 0;padding:12px;border:1px solid #e3e7dd;border-radius:12px;background:#f8faf5}
+    .salon-selection p:first-child{margin:0 0 10px}.salon-selection .state-message:empty{display:none}
     #palais-detail{margin-top:12px}
     .dream-greeting{margin:0;padding:16px 5% 6px;font:italic 400 18px/1.4 Georgia,serif;color:#4f6656}#dream-hello{color:#222a27}.dream-star{color:var(--season-accent);margin:0 .45em;font-style:normal}
     .dream-sparkles{position:fixed;width:0;height:0;pointer-events:none;z-index:40}.dream-sparkles span{position:absolute;left:0;top:0;line-height:1;text-shadow:0 0 6px #fffaf0}
